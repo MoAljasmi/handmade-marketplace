@@ -73,10 +73,15 @@ handmade-marketplace/
 │   ├── account.js / confirmation.js / dashboard.js
 ├── images/                  Logo, category illustrations and icons (made for this project)
 ├── database/database.sql    Tables, RLS policies, triggers, functions and sample data
+├── docs/erd.svg / .png / .pdf  Entity relationship diagram
 └── README.md
 ```
 
 ## Database structure
+
+![Entity relationship diagram of the Hirfa database](docs/erd.svg)
+
+The ERD is also available as [PNG](docs/erd.png) and [PDF](docs/erd.pdf).
 
 | Table | Purpose | Key columns |
 |---|---|---|

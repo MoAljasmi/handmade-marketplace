@@ -1,0 +1,325 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="992" viewBox="0 0 1980 992">
+<title>Hirfa entity relationship diagram</title>
+<rect width="1980" height="992" fill="#FFFFFF"/>
+<text x="50" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#2B2420">Hirfa: Entity Relationship Diagram</text>
+<text x="50" y="92" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#6E625A">Handmade Products Marketplace · Supabase (PostgreSQL), schema public · crow&#8217;s foot notation</text>
+<line x1="240.0" y1="266.0" x2="240.0" y2="360.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="231.0" y1="275.0" x2="249.0" y2="275.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="231.0" y1="283.0" x2="249.0" y2="283.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="249.0" y1="351.0" x2="231.0" y2="351.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="249.0" y1="343.0" x2="231.0" y2="343.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<text x="252.0" y="313.0" text-anchor="start" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">has one profile</text>
+<line x1="430.0" y1="476.0" x2="550.0" y2="476.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="439.0" y1="485.0" x2="439.0" y2="467.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="447.0" y1="485.0" x2="447.0" y2="467.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="476.0" x2="550.0" y2="467.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="476.0" x2="550.0" y2="476.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="476.0" x2="550.0" y2="485.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="523.0" cy="476.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<text x="490.0" y="458.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">places</text>
+<line x1="240.0" y1="636.0" x2="240.0" y2="756.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="240.0" y1="756.0" x2="550.0" y2="756.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="231.0" y1="645.0" x2="249.0" y2="645.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="231.0" y1="653.0" x2="249.0" y2="653.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="756.0" x2="550.0" y2="747.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="756.0" x2="550.0" y2="756.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="532.0" y1="756.0" x2="550.0" y2="765.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="523.0" cy="756.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<text x="395.0" y="738.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">writes</text>
+<line x1="930.0" y1="218.0" x2="1050.0" y2="218.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="939.0" y1="227.0" x2="939.0" y2="209.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="947.0" y1="227.0" x2="947.0" y2="209.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1032.0" y1="218.0" x2="1050.0" y2="209.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1032.0" y1="218.0" x2="1050.0" y2="218.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1032.0" y1="218.0" x2="1050.0" y2="227.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1026.0" y1="209.0" x2="1026.0" y2="227.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<text x="990.0" y="200.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">contains</text>
+<line x1="1240.0" y1="348.0" x2="1240.0" y2="430.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1240.0" y1="366.0" x2="1231.0" y2="348.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1240.0" y1="366.0" x2="1240.0" y2="348.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1240.0" y1="366.0" x2="1249.0" y2="348.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1240.0" cy="375.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<line x1="1249.0" y1="421.0" x2="1231.0" y2="421.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1249.0" y1="413.0" x2="1231.0" y2="413.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1252.0" y="389.0" text-anchor="start" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke"></text>
+<text x="1252.0" y="389.0" text-anchor="start" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">appears in</text>
+<line x1="1050.0" y1="728.0" x2="930.0" y2="728.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1041.0" y1="719.0" x2="1041.0" y2="737.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1033.0" y1="719.0" x2="1033.0" y2="737.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="948.0" y1="728.0" x2="930.0" y2="737.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="948.0" y1="728.0" x2="930.0" y2="728.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="948.0" y1="728.0" x2="930.0" y2="719.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="957.0" cy="728.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<text x="990.0" y="710.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">receives</text>
+<line x1="1550.0" y1="518.0" x2="1430.0" y2="518.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1541.0" y1="509.0" x2="1541.0" y2="527.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1533.0" y1="509.0" x2="1533.0" y2="527.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1448.0" y1="518.0" x2="1430.0" y2="527.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1448.0" y1="518.0" x2="1430.0" y2="518.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1448.0" y1="518.0" x2="1430.0" y2="509.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1457.0" cy="518.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<text x="1490.0" y="500.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-style="italic" fill="#6E625A" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">groups</text>
+<clipPath id="clip-auth-users"><rect x="50" y="130" width="380" height="136" rx="10"/></clipPath>
+<g clip-path="url(#clip-auth-users)">
+<rect x="50" y="130" width="380" height="136" fill="#FFFFFF"/>
+<rect x="50" y="130" width="380" height="46" fill="#6E625A"/>
+<rect x="50" y="204" width="380" height="28" fill="#FBF7F2"/>
+</g>
+<rect x="50" y="130" width="380" height="136" rx="10" fill="none" stroke="#8A7D73" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="66" y="154.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">auth.users</text>
+<text x="414" y="154.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#F4ECE2">managed by Supabase Auth</text>
+<rect x="62" y="181.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="75" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="128" y="190.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">id</text>
+<text x="286" y="190.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">uuid</text>
+<text x="128" y="218.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">email</text>
+<text x="286" y="218.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(255)</text>
+<text x="416" y="218.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="128" y="246.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6E625A" font-style="italic">… other sign-in fields</text>
+<clipPath id="clip-customers"><rect x="50" y="360" width="380" height="276" rx="10"/></clipPath>
+<g clip-path="url(#clip-customers)">
+<rect x="50" y="360" width="380" height="276" fill="#FFFFFF"/>
+<rect x="50" y="360" width="380" height="46" fill="#B5532C"/>
+<rect x="50" y="434" width="380" height="28" fill="#FBF7F2"/>
+<rect x="50" y="490" width="380" height="28" fill="#FBF7F2"/>
+<rect x="50" y="546" width="380" height="28" fill="#FBF7F2"/>
+<rect x="50" y="602" width="380" height="28" fill="#FBF7F2"/>
+</g>
+<rect x="50" y="360" width="380" height="276" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="66" y="384.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">customers</text>
+<rect x="62" y="411.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="75" y="420.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<rect x="92" y="411.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="105" y="420.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="128" y="420.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">customer_id</text>
+<text x="286" y="420.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">uuid</text>
+<text x="128" y="448.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">full_name</text>
+<text x="286" y="448.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(100)</text>
+<rect x="62" y="467.0" width="26" height="18" rx="4" fill="#F6E2D6"/>
+<text x="75" y="476.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8F3F1F">UQ</text>
+<text x="128" y="476.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">email</text>
+<text x="286" y="476.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(255)</text>
+<text x="128" y="504.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">phone</text>
+<text x="286" y="504.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(20)</text>
+<text x="416" y="504.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="128" y="532.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">city</text>
+<text x="286" y="532.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(60)</text>
+<text x="416" y="532.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="128" y="560.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">address</text>
+<text x="286" y="560.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="416" y="560.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="128" y="588.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">is_admin</text>
+<text x="286" y="588.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">boolean</text>
+<text x="128" y="616.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">created_at</text>
+<text x="286" y="616.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">timestamptz</text>
+<clipPath id="clip-orders"><rect x="550" y="130" width="380" height="444" rx="10"/></clipPath>
+<g clip-path="url(#clip-orders)">
+<rect x="550" y="130" width="380" height="444" fill="#FFFFFF"/>
+<rect x="550" y="130" width="380" height="46" fill="#B5532C"/>
+<rect x="550" y="204" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="260" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="316" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="372" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="428" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="484" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="540" width="380" height="28" fill="#FBF7F2"/>
+</g>
+<rect x="550" y="130" width="380" height="444" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="566" y="154.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">orders</text>
+<rect x="562" y="181.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="575" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="628" y="190.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">order_id</text>
+<text x="786" y="190.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="562" y="209.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="575" y="218.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="628" y="218.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">customer_id</text>
+<text x="786" y="218.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">uuid</text>
+<text x="628" y="246.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">order_date</text>
+<text x="786" y="246.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">timestamptz</text>
+<text x="628" y="274.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">status</text>
+<text x="786" y="274.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(20)</text>
+<text x="628" y="302.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">shipping_name</text>
+<text x="786" y="302.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(100)</text>
+<text x="628" y="330.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">shipping_phone</text>
+<text x="786" y="330.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(20)</text>
+<text x="628" y="358.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">shipping_city</text>
+<text x="786" y="358.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(60)</text>
+<text x="628" y="386.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">shipping_address</text>
+<text x="786" y="386.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="628" y="414.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">payment_method</text>
+<text x="786" y="414.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(30)</text>
+<text x="628" y="442.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">notes</text>
+<text x="786" y="442.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="916" y="442.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="628" y="470.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">subtotal</text>
+<text x="786" y="470.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<text x="628" y="498.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">delivery_fee</text>
+<text x="786" y="498.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<text x="628" y="526.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">vat</text>
+<text x="786" y="526.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<text x="628" y="554.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">total</text>
+<text x="786" y="554.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<clipPath id="clip-reviews"><rect x="550" y="640" width="380" height="302" rx="10"/></clipPath>
+<g clip-path="url(#clip-reviews)">
+<rect x="550" y="640" width="380" height="302" fill="#FFFFFF"/>
+<rect x="550" y="640" width="380" height="46" fill="#B5532C"/>
+<rect x="550" y="714" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="770" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="826" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="882" width="380" height="28" fill="#FBF7F2"/>
+<rect x="550" y="910" width="380" height="32" fill="#F4ECE2"/>
+<text x="566" y="924.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="12" fill="#6E625A">UNIQUE (product_id, customer_id)</text>
+</g>
+<rect x="550" y="640" width="380" height="302" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="566" y="664.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">reviews</text>
+<rect x="562" y="691.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="575" y="700.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="628" y="700.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">review_id</text>
+<text x="786" y="700.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="562" y="719.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="575" y="728.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="628" y="728.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">product_id</text>
+<text x="786" y="728.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="562" y="747.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="575" y="756.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="628" y="756.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">customer_id</text>
+<text x="786" y="756.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">uuid</text>
+<text x="628" y="784.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">reviewer_name</text>
+<text x="786" y="784.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(100)</text>
+<text x="628" y="812.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">rating</text>
+<text x="786" y="812.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">smallint</text>
+<text x="628" y="840.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">comment</text>
+<text x="786" y="840.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="916" y="840.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="628" y="868.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">created_at</text>
+<text x="786" y="868.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">timestamptz</text>
+<text x="628" y="896.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">updated_at</text>
+<text x="786" y="896.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">timestamptz</text>
+<text x="916" y="896.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<clipPath id="clip-order_items"><rect x="1050" y="130" width="380" height="218" rx="10"/></clipPath>
+<g clip-path="url(#clip-order_items)">
+<rect x="1050" y="130" width="380" height="218" fill="#FFFFFF"/>
+<rect x="1050" y="130" width="380" height="46" fill="#B5532C"/>
+<rect x="1050" y="204" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="260" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="316" width="380" height="32" fill="#F4ECE2"/>
+<text x="1066" y="330.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="12" fill="#6E625A">UNIQUE (order_id, product_id)</text>
+</g>
+<rect x="1050" y="130" width="380" height="218" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="1066" y="154.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">order_items</text>
+<rect x="1062" y="181.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="1075" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="1128" y="190.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">order_item_id</text>
+<text x="1286" y="190.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="1062" y="209.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="1075" y="218.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="1128" y="218.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">order_id</text>
+<text x="1286" y="218.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="1062" y="237.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="1075" y="246.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="1128" y="246.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">product_id</text>
+<text x="1286" y="246.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<text x="1128" y="274.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">quantity</text>
+<text x="1286" y="274.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">integer</text>
+<text x="1128" y="302.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">unit_price</text>
+<text x="1286" y="302.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<clipPath id="clip-product"><rect x="1050" y="430" width="380" height="360" rx="10"/></clipPath>
+<g clip-path="url(#clip-product)">
+<rect x="1050" y="430" width="380" height="360" fill="#FFFFFF"/>
+<rect x="1050" y="430" width="380" height="46" fill="#B5532C"/>
+<rect x="1050" y="504" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="560" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="616" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="672" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1050" y="728" width="380" height="28" fill="#FBF7F2"/>
+</g>
+<rect x="1050" y="430" width="380" height="360" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="1066" y="454.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">product</text>
+<rect x="1062" y="481.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="1075" y="490.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="1128" y="490.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">product_id</text>
+<text x="1286" y="490.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="1062" y="509.0" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="1075" y="518.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="1128" y="518.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">category_id</text>
+<text x="1286" y="518.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<text x="1128" y="546.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">name</text>
+<text x="1286" y="546.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(120)</text>
+<text x="1128" y="574.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">description</text>
+<text x="1286" y="574.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="1128" y="602.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">price</text>
+<text x="1286" y="602.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">numeric(10,2)</text>
+<text x="1128" y="630.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">stock</text>
+<text x="1286" y="630.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">integer</text>
+<text x="1128" y="658.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">artisan</text>
+<text x="1286" y="658.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(80)</text>
+<text x="1128" y="686.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">materials</text>
+<text x="1286" y="686.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(160)</text>
+<text x="1416" y="686.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="1128" y="714.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">image_url</text>
+<text x="1286" y="714.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="1416" y="714.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="1128" y="742.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">is_featured</text>
+<text x="1286" y="742.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">boolean</text>
+<text x="1128" y="770.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">created_at</text>
+<text x="1286" y="770.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">timestamptz</text>
+<clipPath id="clip-category"><rect x="1550" y="430" width="380" height="192" rx="10"/></clipPath>
+<g clip-path="url(#clip-category)">
+<rect x="1550" y="430" width="380" height="192" fill="#FFFFFF"/>
+<rect x="1550" y="430" width="380" height="46" fill="#B5532C"/>
+<rect x="1550" y="504" width="380" height="28" fill="#FBF7F2"/>
+<rect x="1550" y="560" width="380" height="28" fill="#FBF7F2"/>
+</g>
+<rect x="1550" y="430" width="380" height="192" rx="10" fill="none" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="1566" y="454.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">category</text>
+<rect x="1562" y="481.0" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="1575" y="490.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="1628" y="490.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2B2420">category_id</text>
+<text x="1786" y="490.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">bigint</text>
+<rect x="1562" y="509.0" width="26" height="18" rx="4" fill="#F6E2D6"/>
+<text x="1575" y="518.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8F3F1F">UQ</text>
+<text x="1628" y="518.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">name</text>
+<text x="1786" y="518.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(60)</text>
+<rect x="1562" y="537.0" width="26" height="18" rx="4" fill="#F6E2D6"/>
+<text x="1575" y="546.0" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8F3F1F">UQ</text>
+<text x="1628" y="546.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">slug</text>
+<text x="1786" y="546.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">varchar(60)</text>
+<text x="1628" y="574.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">description</text>
+<text x="1786" y="574.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="1916" y="574.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="1628" y="602.0" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#2B2420">image_url</text>
+<text x="1786" y="602.0" dominant-baseline="central" font-family="Consolas, Menlo, 'Courier New', monospace" font-size="13" fill="#6E625A">text</text>
+<text x="1916" y="602.0" text-anchor="end" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<rect x="1550" y="670" width="380" height="272" rx="10" fill="#FBF7F2" stroke="#CDBFB0" stroke-width="1.3"/>
+<text x="1568" y="698" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#2B2420">Legend</text>
+<line x1="1572.0" y1="728.0" x2="1636.0" y2="728.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1627.0" y1="719.0" x2="1627.0" y2="737.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1619.0" y1="719.0" x2="1619.0" y2="737.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1654" y="728" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">exactly one</text>
+<line x1="1572.0" y1="758.0" x2="1636.0" y2="758.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="758.0" x2="1636.0" y2="749.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="758.0" x2="1636.0" y2="758.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="758.0" x2="1636.0" y2="767.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1612.0" y1="749.0" x2="1612.0" y2="767.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1654" y="758" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">one or many</text>
+<line x1="1572.0" y1="788.0" x2="1636.0" y2="788.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="788.0" x2="1636.0" y2="779.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="788.0" x2="1636.0" y2="788.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1618.0" y1="788.0" x2="1636.0" y2="797.0" stroke="#4A3F38" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1609.0" cy="788.0" r="6" fill="#FFFFFF" stroke="#4A3F38" stroke-width="1.6"/>
+<text x="1654" y="788" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">zero or many</text>
+<rect x="1572" y="809" width="26" height="18" rx="4" fill="#C9A227"/>
+<text x="1585" y="818" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2B2420">PK</text>
+<text x="1610" y="818" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">primary key</text>
+<rect x="1572" y="837" width="26" height="18" rx="4" fill="#1F5F5B"/>
+<text x="1585" y="846" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">FK</text>
+<text x="1610" y="846" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">foreign key</text>
+<rect x="1572" y="865" width="26" height="18" rx="4" fill="#F6E2D6"/>
+<text x="1585" y="874" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8F3F1F">UQ</text>
+<text x="1610" y="874" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">unique value</text>
+<text x="1572" y="902" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#9A8C82">NULL</text>
+<text x="1610" y="902" dominant-baseline="central" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#2B2420">optional; other columns are NOT NULL</text>
+<text x="50" y="826.0" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#6E625A">Primary keys of type bigint are generated automatically (identity).</text>
+<text x="50" y="847.0" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#6E625A">The view product_catalog joins product, category and the</text>
+<text x="50" y="868.0" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#6E625A">average review rating for the shop pages.</text>
+</svg>
