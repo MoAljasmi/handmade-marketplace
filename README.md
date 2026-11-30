@@ -13,11 +13,12 @@ Hirfa ("craft" in Arabic) is an online marketplace for handmade jewelry, decorat
 
 | Name | Student ID |
 |---|---|
-| Student Name | Student ID |
-| Student Name | Student ID |
-| Student Name | Student ID |
+| Mohammed Aljasmi | 202120214 |
+| Mohamad Ahmad Altamimi | 202210797 |
+| Ahmed Burhan | 202220266 |
+| Omar Ashraf Salem | 202120085 |
 
-Section: 2B3B · Instructor: _Instructor Name_ · Semester: _Semester_
+Section: 2B3B
 
 ## Main features
 
