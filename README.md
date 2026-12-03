@@ -2,7 +2,7 @@
 
 **INT424 E-Commerce – Final Project (Project 3: Handmade Products Marketplace)**
 
-Baytna ("our home" in Arabic) is an online marketplace that brings the products of home businesses in the UAE together in one place: handmade jewelry, decorations, candles, accessories and gifts. Its tagline is «من بيوتهم إلى بيتك» ("from their homes to yours"). Customers can search the catalogue, browse the home businesses, buy products, follow their orders and review the items they bought.
+Baytna ("our home" in Arabic) is an online marketplace that brings the products of home businesses in the UAE together in one place: handmade jewelry, decorations, candles, accessories and gifts. Its tagline is «من بيوتهم إلى بيتك» ("from their homes to yours"). Customers can search the catalogue, browse the home businesses, buy products, follow their orders and review the items they bought. Home businesses register on the site, and once an administrator approves them they add and manage their own products.
 
 The website is bilingual: Arabic (right to left, the default) and English (left to right). The language switch in the header and footer changes the whole interface, including the product data, and the choice is remembered on the visitor's device.
 
@@ -28,13 +28,15 @@ Section: 2B3B
 - **Categories, search, filters and sorting**: keyword search, category filter, sort by price, rating, date or name.
 - **Smart search**: several keywords at once (every word must match), price range, minimum rating, "in stock only", plus one-click shortcuts such as "In stock under AED 100". All filters run as database queries.
 - **Product details** with stock status, materials, the home business that made it and related products.
-- **Home businesses**: a page that lists every home business (maker) and a page for each one with its products, prices and ratings, built from the product data in Supabase.
+- **Home businesses**: a page that lists every home business and a page for each one with its emirate, description, products, prices and ratings, read from the `businesses` and `product_catalog` tables in Supabase.
+- **Sell on Baytna** (`sell.html`): a logged-in customer registers a home business (name in Arabic and English, emirate, description) and accepts the conditions for selling. The request starts as *Under review*; the owner can follow it and edit the details, and a rejected request goes back for review when it is edited. One business per account.
+- **My products** (`my-products.html`): the owner of an approved business adds, edits and deletes their own products (category, names and descriptions in both languages, materials, price, stock), uploads product photos to Supabase Storage and sees their units sold and revenue. Products that were already ordered cannot be deleted (foreign key), so the seller sets their stock to 0 instead.
 - **Registration and login** with Supabase Auth.
 - **Shopping cart** saved in `localStorage`, with prices and stock re-checked against the database.
 - **Checkout**: the order is saved in `orders` and the products in `order_items`; the database sets the real prices, checks and reduces stock and calculates totals (5% VAT included, AED 15 delivery, free from AED 200).
 - **Order confirmation** page and **My account** page (order history, cancel a pending order, edit saved details).
 - **Reviews and ratings** (Project 3 additional feature): only verified buyers can review, one review per product, and customers can edit or delete their own review.
-- **Analytics dashboard** for administrators: total sales, orders, average order value, customers, ratings, revenue by category, revenue over the last 14 days, orders by status, best sellers, top rated and low-stock products with a restock form.
+- **Analytics dashboard** for administrators: total sales, orders, average order value, customers, home businesses, ratings, revenue by category, revenue over the last 14 days, orders by status, best sellers, top rated and low-stock products with a restock form. Administrators also approve or reject the home business requests here.
 - **Arabic and English**: one click switches the language and the page direction (RTL / LTR). Products, categories and makers are stored in both languages in the database.
 - **Real product photos** (free Unsplash licence) and the Baytna visual identity (palm green, warm ivory and clay; Noto Kufi Arabic, Noto Sans Arabic and Noto Sans).
 - **Responsive design** for mobile, tablet and desktop (checked at 360, 768 and 1440 px), visible keyboard focus and 44 px touch targets.
@@ -49,8 +51,9 @@ Section: 2B3B
 | JavaScript | Application logic (`js/`) |
 | Supabase (PostgreSQL) | Database, views, triggers and functions |
 | Supabase Auth | Registration and login |
+| Supabase Storage | Product photos uploaded by sellers (`product-images` bucket) |
 | Supabase REST API | All reads and writes through `supabase-js` |
-| Row Level Security | Protecting customer data |
+| Row Level Security | Protecting customer data and each seller's products |
 | Chart.js | Dashboard charts |
 | GitHub / GitHub Pages | Source control and hosting |
 
@@ -64,12 +67,14 @@ handmade-marketplace/
 ├── projects.html            Home businesses list
 ├── project.html             One home business and its products
 ├── about.html               About, delivery, payment and privacy
+├── sell.html                Register a home business and the conditions for selling
+├── my-products.html         Sellers: add, edit and delete their own products
 ├── login.html / register.html
 ├── cart.html                Shopping cart
 ├── checkout.html            Delivery details and payment method
 ├── order-confirmation.html  Order summary after checkout
 ├── account.html             Order history and saved details
-├── dashboard.html           Analytics (administrators only)
+├── dashboard.html           Analytics and business approvals (administrators only)
 ├── css/style.css
 ├── js/
 │   ├── config.js            Supabase URL and publishable key
@@ -80,6 +85,8 @@ handmade-marketplace/
 │   ├── checkout.js          Saves orders and order items
 │   ├── home.js / products.js / product-detail.js
 │   ├── projects.js / project.js
+│   ├── sell.js              Home business registration (INSERT / UPDATE businesses)
+│   ├── my-products.js       Seller products (INSERT / UPDATE / DELETE product, Storage upload)
 │   ├── account.js / confirmation.js / dashboard.js
 ├── images/brand/            Baytna logo kit (primary, reversed, mono, icon) and house pattern
 ├── images/categories/       Category illustrations
@@ -97,39 +104,47 @@ The ERD is also available as [PNG](docs/erd.png) and [PDF](docs/erd.pdf).
 | Table | Purpose | Key columns |
 |---|---|---|
 | `category` | Product categories | `category_id` PK, `name`, `name_ar`, `slug` |
-| `product` | Handmade products | `product_id` PK, `category_id` FK → category, `name`, `name_ar`, `price`, `stock`, `artisan`, `artisan_ar`, `image_url` |
+| `businesses` | Home businesses (sellers) | `business_id` PK, `owner_id` FK → customers (unique: one business per account), `name`, `name_ar`, `city`, `description`, `description_ar`, `status` (pending / approved / rejected), `reviewed_at` |
+| `product` | Handmade products | `product_id` PK, `category_id` FK → category, `business_id` FK → businesses, `name`, `name_ar`, `price`, `stock`, `image_url` |
 | `customers` | Customer profiles (1-to-1 with Supabase Auth users) | `customer_id` PK/FK → auth.users, `full_name`, `email`, `is_admin` |
 | `orders` | Orders | `order_id` PK, `customer_id` FK → customers, `status`, shipping details, `subtotal`, `vat`, `delivery_fee`, `total` |
 | `order_items` | Products in each order | `order_item_id` PK, `order_id` FK → orders, `product_id` FK → product, `quantity`, `unit_price` |
 | `reviews` | Ratings and reviews | `review_id` PK, `product_id` FK → product, `customer_id` FK → customers, `rating` 1–5, `comment` |
 
-Relationships: a category has many products; a customer has many orders and reviews; an order has many order items; a product appears in many order items and has many reviews.
+Relationships: a category has many products; a customer owns at most one home business; a business has many products; a customer has many orders and reviews; an order has many order items; a product appears in many order items and has many reviews.
 
-The view `product_catalog` joins products with their category and average rating and is used by the shop, the smart search and the home business pages (each distinct `artisan` is one home business). The function `get_dashboard_stats()` returns the dashboard figures to administrators only.
+The view `product_catalog` joins products with their category, their business and their average rating, and is used by the shop, the smart search and the home business pages (it shows the business name as `artisan` / `artisan_ar`). The function `get_dashboard_stats()` returns the dashboard figures to administrators only, `get_seller_stats()` returns a seller's units sold and revenue for their own products only, and `review_business()` lets an administrator approve or reject a pending business.
 
-Text that customers read is stored twice: in English (`name`, `description`, `artisan`, `materials`) and in Arabic (`name_ar`, `description_ar`, `artisan_ar`, `materials_ar`; `name_ar` and `description_ar` in `category`). The website reads the column that matches the chosen language, and the smart search looks in both.
+Text that customers read is stored twice: in English (`name`, `description`, `materials`) and in Arabic (`name_ar`, `description_ar`, `materials_ar`), in `product`, `businesses` and `category`. The website reads the column that matches the chosen language, and the smart search looks in both.
 
 ## REST API operations
 
 | Operation | Table | Where |
 |---|---|---|
 | SELECT | `product_catalog`, `category` | Home, shop, product page, home businesses (`home.js`, `products.js`, `product-detail.js`, `projects.js`, `project.js`) |
+| SELECT | `businesses` | Sell on Baytna (own business), home business page, dashboard (pending requests with the owner's contact details) |
 | SELECT | `orders` + `order_items` | My account, order confirmation |
 | INSERT | `orders`, `order_items` | Checkout (`checkout.js`) |
 | INSERT | `reviews` | Product page – write a review |
+| INSERT | `businesses` | Sell on Baytna – register a home business (`sell.js`) |
+| INSERT | `product` | My products – add a product, with its photo uploaded to Storage (`my-products.js`) |
 | UPDATE | `customers` | My account – save details; checkout – save address |
 | UPDATE | `orders.status` | My account – cancel a pending order |
 | UPDATE | `reviews` | Product page – edit your review |
 | UPDATE | `product.stock` | Dashboard – restock (administrators only) |
+| UPDATE | `businesses` | Sell on Baytna – edit the business details |
+| UPDATE | `product` | My products – edit name, description, price, stock or photo |
 | DELETE | `reviews` | Product page – delete your review |
-| RPC | `get_dashboard_stats`, `is_admin` | Dashboard, header |
+| DELETE | `product` | My products – delete a product that was never ordered |
+| RPC | `get_dashboard_stats`, `review_business`, `is_admin` | Dashboard, header |
+| RPC | `get_seller_stats`, `has_approved_business` | My products, header |
 
 ## Setup instructions
 
 ### 1. Supabase
 
 1. Create a project at https://supabase.com (keep the database password private).
-2. Open **SQL Editor → New query**, paste the whole of `database/database.sql` and click **Run**. This creates the tables, RLS policies, triggers and sample data.
+2. Open **SQL Editor → New query**, paste the whole of `database/database.sql` and click **Run**. This creates the tables, RLS policies, triggers, functions, the `product-images` storage bucket and the sample data (13 approved home businesses with 20 products).
 3. Go to **Project Settings → API** (or **API Keys**) and copy the **Project URL** and the **publishable** (or legacy **anon**) key.
 4. Open `js/config.js` and replace `YOUR_PROJECT_URL` and `YOUR_PUBLISHABLE_OR_ANON_KEY`. Never use the service-role key.
 5. In **Authentication → URL Configuration**, set the **Site URL** to the GitHub Pages address so confirmation e-mails open the live site. For quick testing you can turn off **Confirm email** under **Authentication → Sign In / Providers → Email**.
@@ -160,11 +175,13 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 | 1 | Exposing secret keys | The service-role key bypasses all security | Only the publishable key is in `config.js`; the service-role key and database password are never in the code |
 | 2 | Reading other customers' data | Names, phones and addresses are personal data (UAE PDPL) | RLS: customers can only select their own row in `customers`, `orders` and `order_items` |
 | 3 | Changing prices or totals from the browser | A user could pay AED 1 for any product | Column privileges block `unit_price`, `total` and `is_admin`; triggers copy the real price and calculate totals on the server |
-| 4 | Modifying another user's orders or reviews | Fraud and fake activity | RLS `with check (customer_id = auth.uid())`; orders can only move from `pending` to `cancelled` by their owner |
+| 4 | Modifying another user's orders, reviews, business or products | Fraud, fake activity, a seller changing a competitor's prices | RLS `with check (customer_id = auth.uid())`; orders can only move from `pending` to `cancelled` by their owner; a seller can only add, edit or delete products of their own **approved** business (`owns_business()`), cannot move a product to another business or feature it, and cannot approve their own business (`status` is not writable; only `review_business()` for administrators changes it) |
 | 5 | Fake reviews and script injection | Misleads customers; stored XSS can steal sessions | Reviews require a real purchase (RLS); one review per product; every value is HTML-escaped before display; input is validated in the form and by database `check` constraints |
+| 6 | Uploading harmful or oversized files | Malware, storage abuse, overwriting other sellers' photos | The `product-images` bucket accepts only JPG, PNG and WebP up to 2 MB; storage policies allow uploads only into a folder named after the seller's own user id, and only for an approved business; `image_url` must start with `https://` or `images/` |
+| 7 | Exposing seller identities | Visitors could link a shop to a customer account | Visitors are granted only the public columns of `businesses` (no `owner_id`); owner contact details are visible to administrators only |
 
 ## Notes
 
-- Product photos are from [Unsplash](https://unsplash.com) and are free to use under the [Unsplash License](https://unsplash.com/license). They are loaded from `image_url` in the `product` table, so a maker can replace them with photos of their own products.
+- The sample product photos are from [Unsplash](https://unsplash.com) and are free to use under the [Unsplash License](https://unsplash.com/license). Sellers upload photos of their own products, which are saved in Supabase Storage and linked through `image_url` in the `product` table.
 - The interface text is written in the HTML in Arabic, with the English text in `data-en` attributes; text built in JavaScript uses `tr("عربي", "English")`, and database text uses `loc(row, "name")`, which picks `name_ar` or `name`.
 - No real payments are processed. Customers pay by cash or card on delivery, and card numbers are never collected.

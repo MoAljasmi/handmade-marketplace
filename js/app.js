@@ -36,6 +36,12 @@ const STATUS_NAMES = {
     cancelled: ["ملغي", "Cancelled"]
 };
 
+const BUSINESS_STATUS = {
+    pending: ["قيد المراجعة", "Under review"],
+    approved: ["معتمد", "Approved"],
+    rejected: ["غير مقبول", "Not approved"]
+};
+
 const PAYMENT_NAMES = {
     cash_on_delivery: ["الدفع نقدًا عند الاستلام", "Cash on delivery"],
     card_on_delivery: ["الدفع بالبطاقة عند الاستلام", "Card on delivery"]
@@ -108,6 +114,16 @@ function statusName(value) {
 function paymentName(value) {
     const names = PAYMENT_NAMES[value];
     return names ? tr(names[0], names[1]) : value || "";
+}
+
+function businessStatusName(value) {
+    const names = BUSINESS_STATUS[value];
+    return names ? tr(names[0], names[1]) : value || "";
+}
+
+function businessStatusBadge(status) {
+    const kind = { pending: "pending", approved: "success", rejected: "rejected" }[status] || "muted";
+    return `<span class="badge badge--${kind}">${escapeHtml(businessStatusName(status))}</span>`;
 }
 
 function emirateOptionsHtml() {
@@ -189,6 +205,9 @@ function friendlyError(error) {
     const message = error.message || "";
     if (error.code === "42501") return tr("ليست لديك صلاحية للقيام بهذا الإجراء.", "You are not allowed to do this.");
     if (error.code === "23505") return tr("هذا السجل موجود مسبقًا.", "This already exists.");
+    if (error.code === "23503") return tr("لا يمكن حذف هذا السجل لأنه مرتبط بطلبات سابقة.", "This can't be deleted because it is part of earlier orders.");
+    if (error.code === "23514") return tr("بعض القيم غير صالحة. راجع الحقول وحاول مرة أخرى.", "Some values are not valid. Check the fields and try again.");
+    if (error.code === "P0002") return tr("تمت مراجعة هذا الطلب مسبقًا.", "This request was already reviewed.");
     if (message.includes("Failed to fetch")) return tr("تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.", "Could not reach the server. Check your internet connection.");
     if (message.startsWith("Not enough stock")) {
         const name = (message.match(/"(.*)"/) || [])[1];
@@ -350,13 +369,20 @@ async function checkIsAdmin() {
     return !error && data === true;
 }
 
+/* true when the logged-in user owns an approved home business */
+async function checkIsSeller() {
+    if (!supabaseClient) return false;
+    const { data, error } = await supabaseClient.rpc("has_approved_business");
+    return !error && data === true;
+}
+
 async function logOut() {
     if (supabaseClient) await supabaseClient.auth.signOut();
     window.location.href = "index.html";
 }
 
 /* ---------- Header and footer ---------- */
-function renderHeader(user, isAdmin) {
+function renderHeader(user, isAdmin, isSeller) {
     const header = $("#site-header");
     if (!header) return;
     const page = document.body.dataset.page;
@@ -378,6 +404,7 @@ function renderHeader(user, isAdmin) {
             ${link("products.html", tr("المنتجات", "Products"), "products product")}
             ${link("projects.html", tr("المشاريع المنزلية", "Home businesses"), "projects project")}
             ${link("about.html", tr("عن بيتنا", "About Baytna"), "about")}
+            ${isSeller ? link("my-products.html", tr("منتجاتي", "My products"), "seller") : ""}
             ${isAdmin ? link("dashboard.html", tr("لوحة التحكم", "Dashboard"), "dashboard") : ""}
             ${user
                 ? `<button type="button" class="nav__link nav__button nav__mobile-only" data-logout>${tr("تسجيل الخروج", "Log out")}</button>`
@@ -450,6 +477,7 @@ function renderFooter() {
             <a href="products.html">${tr("كل المنتجات", "All products")}</a>
             <a href="projects.html">${tr("المشاريع المنزلية", "Home businesses")}</a>
             <a href="products.html?sort=newest">${tr("وصل حديثًا", "New arrivals")}</a>
+            <a href="sell.html">${tr("بِع في بيتنا", "Sell on Baytna")}</a>
         </div>
         <div>
             <h3>${tr("السياسات", "Policies")}</h3>
@@ -490,14 +518,14 @@ function showSetupNotice() {
 applyLanguage();
 
 async function initLayout() {
-    renderHeader(null, false);
+    renderHeader(null, false, false);
     renderFooter();
     showSetupNotice();
     const user = await getCurrentUser();
     if (user) {
-        renderHeader(user, false);
-        const admin = await checkIsAdmin();
-        if (admin) renderHeader(user, true);
+        renderHeader(user, false, false);
+        const [admin, seller] = await Promise.all([checkIsAdmin(), checkIsSeller()]);
+        if (admin || seller) renderHeader(user, admin, seller);
     }
 }
 

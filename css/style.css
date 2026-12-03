@@ -750,6 +750,7 @@ code {
 .badge--shipped { background: var(--soft-tint); color: var(--brand); }
 .badge--delivered { background: var(--success-soft); color: var(--success); }
 .badge--cancelled { background: #ECEAE0; color: var(--text-secondary); }
+.badge--rejected { background: var(--danger-soft); color: var(--danger); }
 
 #toast-root {
     position: fixed;
@@ -2296,6 +2297,10 @@ th {
     color: rgba(255, 246, 231, .88);
 }
 
+.cta-band--spaced {
+    margin-top: 40px;
+}
+
 .cta-band h2 {
     color: var(--canvas);
     margin-bottom: 6px;
@@ -2442,6 +2447,184 @@ th {
 
     .policies {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Home business sellers ---------- */
+.sell-layout {
+    display: grid;
+    gap: 24px;
+}
+
+.policies-card {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.policies-card h2 {
+    font-size: 22px;
+}
+
+.policies-card ul {
+    padding-inline-start: 20px;
+    margin: 0;
+}
+
+.policies-card li {
+    margin-bottom: 8px;
+}
+
+.policies-card li::marker {
+    color: var(--accent);
+}
+
+.seller-panel {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    min-width: 0;
+}
+
+.seller-card {
+    margin-top: 18px;
+}
+
+.seller-card h2 {
+    font-size: 20px;
+}
+
+.status-card {
+    border-inline-start: 4px solid var(--border);
+}
+
+.status-card h2 {
+    margin: 10px 0 6px;
+    font-size: 22px;
+}
+
+.status-card p {
+    margin: 0 0 8px;
+    color: var(--text-secondary);
+}
+
+.status-card--approved { border-inline-start-color: var(--success); }
+.status-card--pending { border-inline-start-color: var(--warn); }
+.status-card--rejected { border-inline-start-color: var(--danger); }
+
+.seller-layout {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+}
+
+.seller-layout > * {
+    min-width: 0;
+}
+
+.seller-products h2 {
+    font-size: 20px;
+}
+
+.product-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+}
+
+.table-thumb {
+    width: 48px;
+    height: 60px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--sand);
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.btn--danger.is-confirming {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--surface);
+}
+
+.photo-field {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.photo-preview {
+    width: 72px;
+    height: 90px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--sand);
+    border: 1px solid var(--border);
+}
+
+.photo-field input[type="file"] {
+    min-width: 0;
+    padding: 8px;
+    font-size: 14px;
+}
+
+.requests-card {
+    margin-bottom: 18px;
+}
+
+.requests-card h2 {
+    font-size: 19px;
+}
+
+.request-list {
+    display: grid;
+    gap: 14px;
+}
+
+.request-card {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-button);
+    background: var(--canvas);
+}
+
+.request-card h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.request-card p {
+    margin: 0;
+}
+
+.request-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.request-card__meta span {
+    unicode-bidi: isolate;
+}
+
+@media (min-width: 960px) {
+    .sell-layout {
+        grid-template-columns: 1fr 1.25fr;
+        align-items: start;
+    }
+
+    .seller-layout {
+        grid-template-columns: minmax(0, 1fr) 400px;
     }
 }
 

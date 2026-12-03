@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-en="My products | Baytna">منتجاتي | بيتنا</title>
+    <meta name="description" content="أضف منتجات مشروعك المنزلي في بيتنا، وحدّث أسعارها ومخزونها." data-en-content="Add the products of your home business on Baytna and keep their prices and stock up to date.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
+</head>
+<body data-page="seller">
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container page">
+        <div class="page-head page-head--row">
+            <div>
+                <h1 data-en="My products">منتجاتي</h1>
+                <p id="seller-subtitle" class="muted" data-en="Add your products and keep their prices and stock up to date.">أضف منتجاتك وحدّث أسعارها ومخزونها.</p>
+            </div>
+            <div id="seller-links" class="form-actions"></div>
+        </div>
+
+        <div id="seller" aria-live="polite">
+            <p class="muted" data-en="Loading...">جارٍ التحميل...</p>
+        </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/my-products.js"></script>
+</body>
+</html>

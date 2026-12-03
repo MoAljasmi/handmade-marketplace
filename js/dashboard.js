@@ -3,6 +3,8 @@
  *   - calls the get_dashboard_stats() database function (RPC)
  *   - draws KPI cards, charts (Chart.js) and tables
  *   - UPDATE: restock a low-stock product (RLS: admins only)
+ *   - SELECT pending home business requests, and approve or reject them
+ *     with the review_business() function (administrators only)
  */
 
 const CHART_COLORS = ["#173D33", "#BB6047", "#C9D5BC", "#28634F", "#E3A58E", "#52645A", "#8FA986"];
@@ -24,6 +26,8 @@ function renderKpis(s) {
         kpiHtml(tr("متوسط الطلب", "Average order"), formatMoney(s.avg_order_value)),
         kpiHtml(tr("المنتجات", "Products"), s.total_products, tr(`${s.total_stock_units} قطعة في المخزون`, `${s.total_stock_units} units in stock`)),
         kpiHtml(tr("العملاء", "Customers"), s.total_customers),
+        kpiHtml(tr("المشاريع المنزلية", "Home businesses"), s.total_businesses,
+            s.pending_businesses ? tr(`${s.pending_businesses} بانتظار المراجعة`, `${s.pending_businesses} waiting for review`) : tr("لا توجد طلبات جديدة", "No new requests")),
         kpiHtml(tr("متوسط التقييم", "Average rating"), `${Number(s.avg_rating).toFixed(1)} &#9733;`, countLabel(s.total_reviews, REVIEW_FORMS)),
         kpiHtml(tr("مخزون منخفض", "Low stock"), s.low_stock.length, tr("5 قطع أو أقل", "5 units or fewer"))
     ].join("");
@@ -139,6 +143,80 @@ async function restock(event) {
     loadDashboard();
 }
 
+/* ---------- Home business requests ---------- */
+function requestCardHtml(b) {
+    const owner = b.owner || {};
+    const otherName = IS_EN ? b.name_ar : b.name;
+    const about = loc(b, "description");
+    return `
+    <article class="request-card">
+        <div>
+            <h3>${dbText(loc(b, "name"))}</h3>
+            ${otherName ? `<p class="muted">${dbText(otherName)}</p>` : ""}
+        </div>
+        <div class="request-card__meta">
+            <span>${escapeHtml(emirateName(b.city))}</span>
+            <span>${tr("أُرسل", "Sent")} ${formatDate(b.created_at)}</span>
+            ${owner.full_name ? `<span>${dbText(owner.full_name)}</span>` : ""}
+            ${owner.email ? `<span dir="ltr">${escapeHtml(owner.email)}</span>` : ""}
+            ${owner.phone ? `<span dir="ltr">${escapeHtml(owner.phone)}</span>` : ""}
+        </div>
+        ${about ? `<p dir="auto">${escapeHtml(about)}</p>` : `<p class="muted">${tr("لم يكتب نبذة عن المشروع.", "No description given.")}</p>`}
+        <div class="row-actions">
+            <button type="button" class="btn btn--small" data-review="${b.business_id}" data-approve="true">${tr("اعتماد المشروع", "Approve")}</button>
+            <button type="button" class="btn btn--ghost btn--danger btn--small" data-review="${b.business_id}" data-approve="false">${tr("رفض", "Reject")}</button>
+        </div>
+    </article>`;
+}
+
+async function loadRequests() {
+    const list = $("#business-requests");
+    // SELECT pending requests with the owner's contact details (RLS: admins see every row)
+    const { data, error } = await supabaseClient
+        .from("businesses")
+        .select("business_id, name, name_ar, city, description, description_ar, created_at, owner:customers(full_name, email, phone)")
+        .eq("status", "pending")
+        .order("created_at");
+    if (error) {
+        list.innerHTML = `<p class="alert alert--error">${escapeHtml(friendlyError(error))}</p>`;
+        return;
+    }
+    list.innerHTML = data.length
+        ? data.map(requestCardHtml).join("")
+        : `<p class="muted">${tr("لا توجد طلبات بانتظار المراجعة.", "No requests are waiting for review.")}</p>`;
+}
+
+async function reviewBusiness(event) {
+    const button = event.target.closest("[data-review]");
+    if (!button) return;
+    const approve = button.dataset.approve === "true";
+    // Rejecting asks for a second click
+    if (!approve && !button.classList.contains("is-confirming")) {
+        button.classList.add("is-confirming");
+        button.textContent = tr("تأكيد الرفض", "Confirm reject");
+        setTimeout(() => {
+            button.classList.remove("is-confirming");
+            button.textContent = tr("رفض", "Reject");
+        }, 5000);
+        return;
+    }
+    $all("button", button.parentElement).forEach(b => { b.disabled = true; });
+
+    const { error } = await supabaseClient.rpc("review_business", {
+        p_business_id: Number(button.dataset.review),
+        p_approve: approve
+    });
+    if (error) {
+        $all("button", button.parentElement).forEach(b => { b.disabled = false; });
+        showToast(friendlyError(error), "error");
+        if (error.code === "P0002") loadDashboard();
+        return;
+    }
+    showToast(approve ? tr("اعتُمد المشروع، ويقدر صاحبه الآن يضيف منتجاته.", "The business was approved. Its owner can now add products.")
+                      : tr("رُفض الطلب.", "The request was rejected."));
+    loadDashboard();
+}
+
 async function loadDashboard() {
     const { data, error } = await supabaseClient.rpc("get_dashboard_stats");
     if (error && error.code !== "42501") {
@@ -161,12 +239,14 @@ async function loadDashboard() {
     renderKpis(data);
     renderCharts(data);
     renderTables(data);
+    loadRequests();
 }
 
 async function initDashboard() {
     const user = await requireLogin();
     if (!user) return;
     $("#low-stock").addEventListener("submit", restock);
+    $("#business-requests").addEventListener("click", reviewBusiness);
     $("#refresh").addEventListener("click", loadDashboard);
     loadDashboard();
 }

@@ -22,13 +22,19 @@
         <div class="page-head page-head--row">
             <div>
                 <h1 data-en="Dashboard">لوحة التحكم</h1>
-                <p class="muted" data-en-html="Sales, products and customer feedback. &lt;span id=&quot;updated-at&quot;&gt;&lt;/span&gt;">المبيعات والمنتجات وآراء العملاء. <span id="updated-at"></span></p>
+                <p class="muted" data-en-html="Sales, products, home businesses and customer feedback. &lt;span id=&quot;updated-at&quot;&gt;&lt;/span&gt;">المبيعات والمنتجات والمشاريع المنزلية وآراء العملاء. <span id="updated-at"></span></p>
             </div>
             <button type="button" id="refresh" class="btn btn--ghost" data-en="Refresh">تحديث</button>
         </div>
 
         <div id="dashboard">
             <section id="kpis" class="kpi-grid" aria-label="الأرقام الرئيسية" data-en-aria-label="Key figures"></section>
+
+            <section class="card requests-card" aria-labelledby="requests-title">
+                <h2 id="requests-title" data-en="Home business requests">طلبات المشاريع المنزلية</h2>
+                <p class="muted" data-en="Approve a business once you have checked that its products are handmade at home. Its owner can then add products.">اعتمد المشروع بعد التأكد أن منتجاته مصنوعة يدويًا في البيت، وبعدها يقدر صاحبه يضيف منتجاته.</p>
+                <div id="business-requests" class="request-list" aria-live="polite"></div>
+            </section>
 
             <div class="chart-grid">
                 <section class="card chart-card">
