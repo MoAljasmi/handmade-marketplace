@@ -1517,13 +1517,23 @@ input[readonly] {
     position: relative;
 }
 
+/* The password stays left to right, also while it is shown as text.
+   The Show button sits at the end of the field (left in Arabic, right in
+   English), and the text keeps clear of it. */
 .password-field input {
-    padding-inline-start: 72px;
+    direction: ltr;
+    padding-right: 72px;
+}
+
+[dir="rtl"] .password-field input {
+    text-align: right;
+    padding-right: 12px;
+    padding-left: 72px;
 }
 
 .password-field .link-button {
     position: absolute;
-    inset-inline-start: 4px;
+    inset-inline-end: 4px;
     top: 50%;
     transform: translateY(-50%);
 }
@@ -2484,16 +2494,29 @@ th {
     min-width: 0;
 }
 
-.seller-card {
+.account-business {
     margin-top: 18px;
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.account-business .field-grid {
+    grid-template-columns: 1fr;   /* the account side column is too narrow for two inputs */
 }
 
 .seller-card h2 {
     font-size: 20px;
 }
 
-.status-card {
-    border-inline-start: 4px solid var(--border);
+.seller-card .form-actions .btn {
+    flex: 1 1 auto;   /* fill the card; stack evenly when the labels are long */
+}
+
+.seller-card .text-link {
+    margin-top: 4px;
+}
+
+.status-card .badge {
+    background: var(--surface);
 }
 
 .status-card h2 {
@@ -2506,9 +2529,9 @@ th {
     color: var(--text-secondary);
 }
 
-.status-card--approved { border-inline-start-color: var(--success); }
-.status-card--pending { border-inline-start-color: var(--warn); }
-.status-card--rejected { border-inline-start-color: var(--danger); }
+.status-card--approved { background: #F1F7EF; border-color: #BCD6B8; }
+.status-card--pending { background: #FFF8EA; border-color: #EAD3A2; }
+.status-card--rejected { background: #FDF1EE; border-color: #EFC4B9; }
 
 .seller-layout {
     display: grid;

@@ -131,7 +131,7 @@ function renderLayout() {
                                          `Products of ${name}. Add your products and keep their prices and stock up to date.`);
     $("#seller-links").innerHTML = `
         <a href="${projectUrl(sellerBusiness.name)}" class="btn btn--ghost">${tr("صفحة مشروعي", "My business page")}</a>
-        <a href="sell.html" class="btn btn--ghost">${tr("بيانات المشروع", "Business details")}</a>`;
+        <a href="account.html#business" class="btn btn--ghost">${tr("إدارة المشروع", "Manage business")}</a>`;
 
     $("#seller").innerHTML = `
     <section id="seller-kpis" class="kpi-grid" aria-label="${tr("أرقام مشروعك", "Your figures")}"></section>

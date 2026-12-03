@@ -29,7 +29,8 @@ Section: 2B3B
 - **Smart search**: several keywords at once (every word must match), price range, minimum rating, "in stock only", plus one-click shortcuts such as "In stock under AED 100". All filters run as database queries.
 - **Product details** with stock status, materials, the home business that made it and related products.
 - **Home businesses**: a page that lists every home business and a page for each one with its emirate, description, products, prices and ratings, read from the `businesses` and `product_catalog` tables in Supabase.
-- **Sell on Baytna** (`sell.html`): a logged-in customer registers a home business (name in Arabic and English, emirate, description) and accepts the conditions for selling. The request starts as *Under review*; the owner can follow it and edit the details, and a rejected request goes back for review when it is edited. One business per account.
+- **Sell on Baytna** (`sell.html`): a logged-in customer registers a home business (name in Arabic and English, emirate, description) and accepts the conditions for selling. The request starts as *Under review*; the owner can follow it and edit the details there, and a rejected request goes back for review when it is edited. One business per account.
+- **Manage business** (`account.html`): once the business is approved, its owner edits the business details (names, emirate, descriptions) from their account and reaches My products and the business page from there.
 - **My products** (`my-products.html`): the owner of an approved business adds, edits and deletes their own products (category, names and descriptions in both languages, materials, price, stock), uploads product photos to Supabase Storage and sees their units sold and revenue. Products that were already ordered cannot be deleted (foreign key), so the seller sets their stock to 0 instead.
 - **Registration and login** with Supabase Auth.
 - **Shopping cart** saved in `localStorage`, with prices and stock re-checked against the database.
@@ -86,6 +87,7 @@ handmade-marketplace/
 │   ├── home.js / products.js / product-detail.js
 │   ├── projects.js / project.js
 │   ├── sell.js              Home business registration (INSERT / UPDATE businesses)
+│   ├── business-form.js     Business form shared by sell.html and account.html
 │   ├── my-products.js       Seller products (INSERT / UPDATE / DELETE product, Storage upload)
 │   ├── account.js / confirmation.js / dashboard.js
 ├── images/brand/            Baytna logo kit (primary, reversed, mono, icon) and house pattern
@@ -122,7 +124,7 @@ Text that customers read is stored twice: in English (`name`, `description`, `ma
 | Operation | Table | Where |
 |---|---|---|
 | SELECT | `product_catalog`, `category` | Home, shop, product page, home businesses (`home.js`, `products.js`, `product-detail.js`, `projects.js`, `project.js`) |
-| SELECT | `businesses` | Sell on Baytna (own business), home business page, dashboard (pending requests with the owner's contact details) |
+| SELECT | `businesses` | Sell on Baytna and My account (own business), home business page, dashboard (pending requests with the owner's contact details) |
 | SELECT | `orders` + `order_items` | My account, order confirmation |
 | INSERT | `orders`, `order_items` | Checkout (`checkout.js`) |
 | INSERT | `reviews` | Product page – write a review |
@@ -132,7 +134,7 @@ Text that customers read is stored twice: in English (`name`, `description`, `ma
 | UPDATE | `orders.status` | My account – cancel a pending order |
 | UPDATE | `reviews` | Product page – edit your review |
 | UPDATE | `product.stock` | Dashboard – restock (administrators only) |
-| UPDATE | `businesses` | Sell on Baytna – edit the business details |
+| UPDATE | `businesses` | Sell on Baytna – edit a request under review; My account – Manage business after approval |
 | UPDATE | `product` | My products – edit name, description, price, stock or photo |
 | DELETE | `reviews` | Product page – delete your review |
 | DELETE | `product` | My products – delete a product that was never ordered |
