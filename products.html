@@ -1,92 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shop Handmade Products | Hirfa</title>
-    <meta name="description" content="Search and filter handmade jewelry, decorations, candles, accessories and gifts by price, category and rating.">
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="Products | Baytna">المنتجات | بيتنا</title>
+    <meta name="description" content="ابحث في منتجات المشاريع المنزلية وصفِّها حسب القسم والسعر والتقييم والتوفر." data-en-content="Search products from home businesses by keyword, category, price, rating and stock.">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="products">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
         <div class="page-head">
-            <h1>Shop handmade</h1>
-            <p class="muted">Search by keywords, then narrow down by category, price, rating and availability.</p>
+            <p class="eyebrow" data-en="Shop from home businesses">تسوّق من مشاريع منزلية</p>
+            <h1 data-en="Products">المنتجات</h1>
+            <p class="muted" data-en="Search with one or more words, then filter by category, price, rating and stock.">ابحث بكلمة أو أكثر، ثم صفِّ النتائج حسب القسم والسعر والتقييم والتوفر.</p>
         </div>
 
-        <div class="presets" aria-label="Quick searches">
-            <span class="muted">Quick search:</span>
-            <button type="button" class="chip" data-preset="under100">In stock under AED 100</button>
-            <button type="button" class="chip" data-preset="toprated">Rated 4+ stars</button>
-            <button type="button" class="chip" data-preset="gifts">Gifts under AED 150</button>
-            <button type="button" class="chip" data-preset="newest">New arrivals</button>
+        <div class="presets" role="group" aria-label="بحث سريع" data-en-aria-label="Quick search">
+            <span class="muted" data-en="Quick search:">بحث سريع:</span>
+            <button type="button" class="chip" data-preset="under100" data-en="In stock under AED 100">متوفر بأقل من 100 درهم</button>
+            <button type="button" class="chip" data-preset="toprated" data-en="Rated 4 stars and up">تقييم 4 نجوم فأكثر</button>
+            <button type="button" class="chip" data-preset="gifts" data-en="Gifts under AED 150">هدايا بأقل من 150 درهم</button>
+            <button type="button" class="chip" data-preset="newest" data-en="New arrivals">وصل حديثًا</button>
         </div>
 
         <div class="shop-layout">
-            <aside class="filters" aria-label="Filters">
+            <aside class="filters" aria-label="تصفية النتائج" data-en-aria-label="Filter results">
                 <form id="filters" role="search">
                     <div class="field">
-                        <label for="q">Keywords</label>
-                        <input type="search" id="q" name="q" placeholder="e.g. silver ring" autocomplete="off">
-                        <p class="hint">Use several words to narrow the search.</p>
+                        <label for="q" data-en="Search words">كلمات البحث</label>
+                        <input type="search" id="q" name="q" placeholder="مثال: خاتم فضة" data-en-placeholder="e.g. silver ring" autocomplete="off">
+                        <p class="hint" data-en="Add more words to narrow the search.">أضف أكثر من كلمة لتضييق البحث.</p>
                     </div>
 
                     <div class="field">
-                        <label for="category">Category</label>
+                        <label for="category" data-en="Category">القسم</label>
                         <select id="category" name="category">
-                            <option value="">All categories</option>
+                            <option value="" data-en="All categories">كل الأقسام</option>
                         </select>
                     </div>
 
                     <fieldset class="field">
-                        <legend>Price (AED)</legend>
+                        <legend data-en="Price (AED)">السعر (درهم)</legend>
                         <div class="field-row">
-                            <label class="sr-only" for="min">Minimum price</label>
-                            <input type="number" id="min" name="min" min="0" step="1" placeholder="Min" inputmode="numeric">
+                            <label class="sr-only" for="min" data-en="Lowest price">أقل سعر</label>
+                            <input type="number" id="min" name="min" min="0" step="1" placeholder="من" data-en-placeholder="From" inputmode="numeric">
                             <span aria-hidden="true">&ndash;</span>
-                            <label class="sr-only" for="max">Maximum price</label>
-                            <input type="number" id="max" name="max" min="0" step="1" placeholder="Max" inputmode="numeric">
+                            <label class="sr-only" for="max" data-en="Highest price">أعلى سعر</label>
+                            <input type="number" id="max" name="max" min="0" step="1" placeholder="إلى" data-en-placeholder="To" inputmode="numeric">
                         </div>
                         <div id="price-error" class="alert" hidden></div>
                     </fieldset>
 
                     <div class="field">
-                        <label for="rating">Customer rating</label>
+                        <label for="rating" data-en="Customer rating">تقييم العملاء</label>
                         <select id="rating" name="rating">
-                            <option value="">Any rating</option>
-                            <option value="4">4 stars &amp; up</option>
-                            <option value="3">3 stars &amp; up</option>
-                            <option value="2">2 stars &amp; up</option>
+                            <option value="" data-en="Any rating">أي تقييم</option>
+                            <option value="4" data-en="4 stars and up">4 نجوم فأكثر</option>
+                            <option value="3" data-en="3 stars and up">3 نجوم فأكثر</option>
+                            <option value="2" data-en="2 stars and up">نجمتان فأكثر</option>
                         </select>
                     </div>
 
                     <label class="checkbox">
                         <input type="checkbox" id="inStock" name="inStock">
-                        <span>In stock only</span>
+                        <span data-en="In stock only">المتوفر فقط</span>
                     </label>
 
                     <div class="field">
-                        <label for="sort">Sort by</label>
+                        <label for="sort" data-en="Sort by">الترتيب</label>
                         <select id="sort" name="sort">
-                            <option value="featured">Featured</option>
-                            <option value="price_asc">Price: low to high</option>
-                            <option value="price_desc">Price: high to low</option>
-                            <option value="rating">Top rated</option>
-                            <option value="newest">Newest</option>
-                            <option value="name">Name A&ndash;Z</option>
+                            <option value="featured" data-en="Featured first">المختارة أولًا</option>
+                            <option value="price_asc" data-en="Price: low to high">السعر: من الأقل إلى الأعلى</option>
+                            <option value="price_desc" data-en="Price: high to low">السعر: من الأعلى إلى الأقل</option>
+                            <option value="rating" data-en="Top rated">الأعلى تقييمًا</option>
+                            <option value="newest" data-en="Newest">الأحدث</option>
+                            <option value="name" data-en="Name A to Z">الاسم أبجديًا</option>
                         </select>
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn">Search</button>
-                        <button type="button" class="btn btn--ghost" id="clear-filters">Clear</button>
+                        <button type="submit" class="btn" data-en="Search">بحث</button>
+                        <button type="button" class="btn btn--ghost" id="clear-filters" data-en="Clear">مسح</button>
                     </div>
                 </form>
             </aside>
@@ -94,7 +98,7 @@
             <section aria-labelledby="result-count">
                 <div class="results-bar">
                     <p id="result-count" class="results-count" aria-live="polite"></p>
-                    <button type="button" class="btn btn--ghost btn--small filters-toggle" id="toggle-filters" aria-expanded="false">Filters</button>
+                    <button type="button" class="btn btn--ghost btn--small filters-toggle" id="toggle-filters" aria-expanded="false" data-en="Filters">التصفية</button>
                 </div>
                 <div id="product-grid" class="product-grid product-grid--3"></div>
             </section>

@@ -6,11 +6,6 @@
 
 let accountUser = null;
 
-const PAYMENT_NAMES = {
-    cash_on_delivery: "Cash on delivery",
-    card_on_delivery: "Card on delivery"
-};
-
 async function loadProfile() {
     const form = $("#profile-form");
     const { data, error } = await supabaseClient
@@ -20,7 +15,7 @@ async function loadProfile() {
         .maybeSingle();
 
     if (error || !data) {
-        showMessage($("#profile-message"), error ? friendlyError(error) : "Profile not found. Run database.sql again to create it.", "error");
+        showMessage($("#profile-message"), error ? friendlyError(error) : tr("لم نجد ملفك. شغّل database.sql مرة أخرى لإنشائه.", "Your profile was not found. Run database.sql again to create it."), "error");
         return;
     }
     $("#welcome-name").textContent = data.full_name.split(" ")[0];
@@ -43,11 +38,11 @@ async function saveProfile(event) {
     };
 
     if (values.full_name.length < 3) {
-        showMessage(message, "Please enter your full name.", "error");
+        showMessage(message, tr("اكتب اسمك الكامل.", "Enter your full name."), "error");
         return;
     }
     if (values.phone && !/^\+?[0-9\s-]{8,15}$/.test(values.phone)) {
-        showMessage(message, "Please enter a valid phone number.", "error");
+        showMessage(message, tr("اكتب رقم جوال صحيحًا.", "Enter a valid mobile number."), "error");
         return;
     }
 
@@ -61,7 +56,7 @@ async function saveProfile(event) {
         showMessage(message, friendlyError(error), "error");
         return;
     }
-    showMessage(message, "Your details were saved.", "success");
+    showMessage(message, tr("حُفظت بياناتك.", "Your details were saved."), "success");
     $("#welcome-name").textContent = values.full_name.split(" ")[0];
 }
 
@@ -69,7 +64,7 @@ async function loadOrders() {
     const list = $("#order-list");
     const { data, error } = await supabaseClient
         .from("orders")
-        .select("order_id, order_date, status, total, payment_method, shipping_city, order_items(quantity, unit_price, product(product_id, name))")
+        .select("order_id, order_date, status, total, payment_method, shipping_city, order_items(quantity, unit_price, product(product_id, name, name_ar))")
         .order("order_date", { ascending: false });
 
     if (error) {
@@ -80,9 +75,10 @@ async function loadOrders() {
     if (data.length === 0) {
         list.innerHTML = `
         <div class="empty-state">
-            <h3>No orders yet</h3>
-            <p>When you place an order it will appear here.</p>
-            <a href="products.html" class="btn">Start shopping</a>
+            <img class="empty-icon" src="${BRAND.icon}" alt="">
+            <h3>${tr("لا توجد طلبات بعد", "No orders yet")}</h3>
+            <p>${tr("عندما تطلب منتجًا سيظهر طلبك هنا.", "When you order a product, it will appear here.")}</p>
+            <a href="products.html" class="btn">${tr("ابدأ التسوّق", "Start shopping")}</a>
         </div>`;
         return;
     }
@@ -91,26 +87,26 @@ async function loadOrders() {
     <article class="order-card" data-order="${order.order_id}">
         <header class="order-card__head">
             <div>
-                <h3>Order #${order.order_id}</h3>
-                <p class="muted">${formatDate(order.order_date)} &middot; ${PAYMENT_NAMES[order.payment_method] || ""} &middot; ${escapeHtml(order.shipping_city)}</p>
+                <h3>${tr("طلب رقم", "Order")} #${order.order_id}</h3>
+                <p class="muted">${formatDate(order.order_date)} &middot; ${escapeHtml(paymentName(order.payment_method))} &middot; ${escapeHtml(emirateName(order.shipping_city))}</p>
             </div>
-            <span class="badge badge--status badge--${escapeHtml(order.status)}">${escapeHtml(order.status)}</span>
+            <span class="badge badge--status badge--${escapeHtml(order.status)}">${escapeHtml(statusName(order.status))}</span>
         </header>
         <ul class="order-card__items">
             ${order.order_items.map(item => `
             <li>
-                <a href="product-detail.html?id=${item.product.product_id}">${escapeHtml(item.product.name)}</a>
+                <a href="product-detail.html?id=${item.product.product_id}">${dbText(loc(item.product, "name"))}</a>
                 <span class="muted">&times; ${item.quantity}</span>
                 <span>${formatMoney(item.unit_price * item.quantity)}</span>
                 ${order.status !== "cancelled"
-                    ? `<a class="small-link" href="product-detail.html?id=${item.product.product_id}#reviews-section">Review</a>`
+                    ? `<a class="small-link" href="product-detail.html?id=${item.product.product_id}#reviews-section">${tr("قيّم المنتج", "Review")}</a>`
                     : ""}
             </li>`).join("")}
         </ul>
         <footer class="order-card__foot">
-            <strong>Total ${formatMoney(order.total)}</strong>
+            <strong>${tr("الإجمالي", "Total")} ${formatMoney(order.total)}</strong>
             ${order.status === "pending"
-                ? '<button type="button" class="btn btn--ghost btn--small btn--danger" data-cancel>Cancel order</button>'
+                ? `<button type="button" class="btn btn--ghost btn--small btn--danger" data-cancel>${tr("إلغاء الطلب", "Cancel order")}</button>`
                 : ""}
         </footer>
     </article>`).join("");
@@ -119,7 +115,7 @@ async function loadOrders() {
 async function cancelOrder(button) {
     if (button.dataset.confirm !== "yes") {
         button.dataset.confirm = "yes";
-        button.textContent = "Click again to confirm";
+        button.textContent = tr("اضغط مرة أخرى للتأكيد", "Click again to confirm");
         return;
     }
     const orderId = Number(button.closest("[data-order]").dataset.order);
@@ -136,7 +132,7 @@ async function cancelOrder(button) {
         button.disabled = false;
         return;
     }
-    showToast(`Order #${orderId} was cancelled`);
+    showToast(tr(`أُلغي الطلب رقم #${orderId}`, `Order #${orderId} was cancelled`));
     loadOrders();
 }
 
@@ -145,7 +141,8 @@ async function initAccount() {
     if (!accountUser) return;
 
     const form = $("#profile-form");
-    form.city.insertAdjacentHTML("beforeend", EMIRATES.map(e => `<option value="${e}">${e}</option>`).join(""));
+    form.city.insertAdjacentHTML("beforeend", emirateOptionsHtml());
+    $("#logout").addEventListener("click", logOut);
     form.addEventListener("submit", saveProfile);
 
     $("#order-list").addEventListener("click", event => {

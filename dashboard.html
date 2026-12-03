@@ -1,71 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard | Hirfa</title>
+    <title data-en="Dashboard | Baytna">لوحة التحكم | بيتنا</title>
     <meta name="robots" content="noindex">
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="dashboard">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
         <div class="page-head page-head--row">
             <div>
-                <h1>Analytics dashboard</h1>
-                <p class="muted">Sales, products and customer feedback. <span id="updated-at"></span></p>
+                <h1 data-en="Dashboard">لوحة التحكم</h1>
+                <p class="muted" data-en-html="Sales, products and customer feedback. &lt;span id=&quot;updated-at&quot;&gt;&lt;/span&gt;">المبيعات والمنتجات وآراء العملاء. <span id="updated-at"></span></p>
             </div>
-            <button type="button" id="refresh" class="btn btn--ghost">Refresh</button>
+            <button type="button" id="refresh" class="btn btn--ghost" data-en="Refresh">تحديث</button>
         </div>
 
         <div id="dashboard">
-            <section id="kpis" class="kpi-grid" aria-label="Key figures"></section>
+            <section id="kpis" class="kpi-grid" aria-label="الأرقام الرئيسية" data-en-aria-label="Key figures"></section>
 
             <div class="chart-grid">
                 <section class="card chart-card">
-                    <h2>Revenue by category</h2>
-                    <div class="chart-box"><canvas id="chart-category" aria-label="Bar chart of revenue by category" role="img"></canvas></div>
+                    <h2 data-en="Revenue by category">الإيرادات حسب القسم</h2>
+                    <div class="chart-box"><canvas id="chart-category" aria-label="رسم بالأعمدة للإيرادات حسب القسم" data-en-aria-label="Bar chart of revenue by category" role="img"></canvas></div>
                 </section>
                 <section class="card chart-card">
-                    <h2>Revenue, last 14 days</h2>
-                    <div class="chart-box"><canvas id="chart-days" aria-label="Line chart of daily revenue" role="img"></canvas></div>
+                    <h2 data-en="Revenue in the last 14 days">الإيرادات خلال آخر 14 يومًا</h2>
+                    <div class="chart-box"><canvas id="chart-days" aria-label="رسم خطي للإيرادات اليومية" data-en-aria-label="Line chart of daily revenue" role="img"></canvas></div>
                 </section>
                 <section class="card chart-card">
-                    <h2>Orders by status</h2>
-                    <div class="chart-box"><canvas id="chart-status" aria-label="Doughnut chart of orders by status" role="img"></canvas></div>
+                    <h2 data-en="Orders by status">الطلبات حسب الحالة</h2>
+                    <div class="chart-box"><canvas id="chart-status" aria-label="رسم دائري للطلبات حسب الحالة" data-en-aria-label="Doughnut chart of orders by status" role="img"></canvas></div>
                 </section>
             </div>
 
             <div class="table-grid">
                 <section class="card">
-                    <h2>Best sellers</h2>
+                    <h2 data-en="Best sellers">الأكثر مبيعًا</h2>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th scope="col">Product</th><th scope="col">Units</th><th scope="col">Revenue</th></tr></thead>
+                            <thead><tr><th scope="col" data-en="Product">المنتج</th><th scope="col" data-en="Units sold">القطع المباعة</th><th scope="col" data-en="Revenue">الإيرادات</th></tr></thead>
                             <tbody id="top-products"></tbody>
                         </table>
                     </div>
                 </section>
                 <section class="card">
-                    <h2>Top rated</h2>
+                    <h2 data-en="Top rated">الأعلى تقييمًا</h2>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th scope="col">Product</th><th scope="col">Rating</th><th scope="col">Reviews</th></tr></thead>
+                            <thead><tr><th scope="col" data-en="Product">المنتج</th><th scope="col" data-en="Rating">التقييم</th><th scope="col" data-en="Reviews">عدد التقييمات</th></tr></thead>
                             <tbody id="top-rated"></tbody>
                         </table>
                     </div>
                 </section>
                 <section class="card table-grid__wide">
-                    <h2>Low stock</h2>
+                    <h2 data-en="Low stock">مخزون منخفض</h2>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th scope="col">Product</th><th scope="col">In stock</th><th scope="col">Restock</th></tr></thead>
+                            <thead><tr><th scope="col" data-en="Product">المنتج</th><th scope="col" data-en="In stock">في المخزون</th><th scope="col" data-en="Restock">إضافة مخزون</th></tr></thead>
                             <tbody id="low-stock"></tbody>
                         </table>
                     </div>

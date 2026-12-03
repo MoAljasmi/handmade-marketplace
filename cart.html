@@ -1,32 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Cart | Hirfa</title>
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="Your cart | Baytna">السلة | بيتنا</title>
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="cart">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
         <div class="page-head">
-            <h1>Your cart</h1>
+            <h1 data-en="Your cart">سلتك</h1>
         </div>
 
         <div class="cart-layout">
-            <section id="cart-items" class="cart-items" aria-label="Cart items" aria-live="polite"></section>
+            <section id="cart-items" class="cart-items" aria-label="منتجات السلة" data-en-aria-label="Cart items" aria-live="polite"></section>
 
             <aside id="cart-summary" class="card cart-summary" aria-labelledby="summary-title" hidden>
-                <h2 id="summary-title">Order summary</h2>
+                <h2 id="summary-title" data-en="Order summary">ملخص الطلب</h2>
                 <div id="cart-totals"></div>
-                <a href="checkout.html" id="checkout-btn" class="btn btn--large btn--block">Proceed to checkout</a>
-                <a href="products.html" class="text-link center">Continue shopping</a>
+                <a href="checkout.html" id="checkout-btn" class="btn btn--large btn--block" data-en="Checkout">إتمام الطلب</a>
+                <a href="products.html" class="text-link center" data-en="Continue shopping">مواصلة التسوّق</a>
             </aside>
         </div>
     </main>

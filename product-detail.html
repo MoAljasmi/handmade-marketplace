@@ -1,29 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product | Hirfa</title>
-    <meta name="description" content="Handmade product details, price, stock and verified buyer reviews.">
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="Product | Baytna">المنتج | بيتنا</title>
+    <meta name="description" content="تفاصيل منتج من مشروع منزلي: السعر، التوفر وتقييمات المشترين." data-en-content="Product details, price, stock and verified customer reviews.">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="product">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="index.html">Home</a> <span aria-hidden="true">/</span>
-            <a href="products.html">Shop</a> <span aria-hidden="true">/</span>
+        <nav class="breadcrumb" aria-label="مسار التنقل" data-en-aria-label="Breadcrumb">
+            <a href="index.html" data-en="Home">الرئيسية</a> <span aria-hidden="true">/</span>
+            <a href="products.html" data-en="Products">المنتجات</a> <span aria-hidden="true">/</span>
             <span id="breadcrumb-category"></span> <span aria-hidden="true">/</span>
             <span id="breadcrumb-name" aria-current="page"></span>
         </nav>
 
-        <section id="product" class="product-detail" aria-live="polite">
+        <section id="product" class="product-detail" aria-live="polite" aria-busy="true">
             <div class="product-detail__media skeleton-block"></div>
             <div class="product-detail__info">
                 <div class="skeleton-line"></div>
@@ -33,7 +36,7 @@
         </section>
 
         <section id="reviews-section" class="section reviews">
-            <h2>Customer reviews</h2>
+            <h2 data-en="Customer reviews">تقييمات العملاء</h2>
             <div class="reviews__layout">
                 <div>
                     <div id="review-summary" class="review-summary card"></div>
@@ -44,7 +47,7 @@
         </section>
 
         <section id="related-section" class="section">
-            <h2>More from this category</h2>
+            <h2 data-en="More from this category">منتجات أخرى من القسم نفسه</h2>
             <div id="related-grid" class="product-grid"></div>
         </section>
     </main>

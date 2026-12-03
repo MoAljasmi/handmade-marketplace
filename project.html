@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-en="Home business | Baytna">مشروع منزلي | بيتنا</title>
+    <meta name="description" content="صفحة مشروع منزلي في بيتنا ومنتجاته." data-en-content="A home business on Baytna and its products.">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
+</head>
+<body data-page="project">
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container page">
+        <nav class="breadcrumb" aria-label="مسار التنقل" data-en-aria-label="Breadcrumb">
+            <a href="index.html" data-en="Home">الرئيسية</a> <span aria-hidden="true">/</span>
+            <a href="projects.html" data-en="Home businesses">المشاريع المنزلية</a> <span aria-hidden="true">/</span>
+            <span id="breadcrumb-name" aria-current="page"></span>
+        </nav>
+
+        <div id="project" aria-live="polite" aria-busy="true">
+            <div class="project-hero">
+                <div class="project-hero__media skeleton-block"></div>
+                <div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line skeleton-line--wide"></div>
+                </div>
+            </div>
+        </div>
+
+        <section id="project-products-section" aria-labelledby="project-products-title">
+            <div class="section__head">
+                <h2 id="project-products-title" data-en="Products from this business">منتجات المشروع</h2>
+            </div>
+            <div id="project-products" class="product-grid"></div>
+        </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/project.js"></script>
+</body>
+</html>

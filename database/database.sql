@@ -1,6 +1,8 @@
 -- =====================================================================
---  Hirfa - Handmade Products Marketplace
+--  Baytna (بيتنا) - Handmade Products Marketplace
 --  INT424 Final Project - Supabase (PostgreSQL) database script
+--  The website is in Arabic and English, so the catalogue keeps both:
+--  name / name_ar, description / description_ar, and so on.
 --
 --  How to use:
 --    Supabase Dashboard -> SQL Editor -> New query -> paste this whole
@@ -47,23 +49,29 @@ drop function if exists public.get_dashboard_stats()     cascade;
 -- Product categories (jewelry, candles, ...)
 create table public.category (
     category_id  bigint generated always as identity primary key,
-    name         varchar(60)  not null unique,
-    slug         varchar(60)  not null unique,
-    description  text,
-    image_url    text
+    name            varchar(60)  not null unique,      -- English
+    name_ar         varchar(60),                        -- Arabic
+    slug            varchar(60)  not null unique,
+    description     text,
+    description_ar  text,
+    image_url       text
 );
 
 -- Handmade products sold on the marketplace
 create table public.product (
     product_id   bigint generated always as identity primary key,
     category_id  bigint        not null references public.category (category_id) on delete restrict,
-    name         varchar(120)  not null,
-    description  text          not null,
-    price        numeric(10,2) not null check (price > 0),          -- AED, VAT included
-    stock        integer       not null default 0 check (stock >= 0),
-    artisan      varchar(80)   not null,                            -- maker of the item
-    materials    varchar(160),
-    image_url    text,
+    name            varchar(120)  not null,                         -- English
+    name_ar         varchar(120),                                   -- Arabic
+    description     text          not null,
+    description_ar  text,
+    price           numeric(10,2) not null check (price > 0),       -- AED, VAT included
+    stock           integer       not null default 0 check (stock >= 0),
+    artisan         varchar(80)   not null,                         -- home business (maker)
+    artisan_ar      varchar(80),
+    materials       varchar(160),
+    materials_ar    varchar(160),
+    image_url       text,                                           -- product photo
     is_featured  boolean       not null default false,
     created_at   timestamptz   not null default now()
 );
@@ -139,7 +147,7 @@ create index reviews_product_idx     on public.reviews (product_id);
 
 -- ---------------------------------------------------------------------
 -- 3. View: product + category name + average rating
---    Used by the shop pages and the smart search.
+--    Used by the shop pages and the smart search (Arabic and English).
 --    security_invoker = true means the caller's RLS rules still apply.
 -- ---------------------------------------------------------------------
 create view public.product_catalog
@@ -159,7 +167,12 @@ select
     c.name                                         as category_name,
     c.slug                                         as category_slug,
     coalesce(round(avg(r.rating)::numeric, 1), 0)  as avg_rating,
-    count(r.review_id)                             as review_count
+    count(r.review_id)                             as review_count,
+    p.name_ar,
+    p.description_ar,
+    p.artisan_ar,
+    p.materials_ar,
+    c.name_ar                                      as category_name_ar
 from public.product p
 join public.category c     on c.category_id = p.category_id
 left join public.reviews r on r.product_id  = p.product_id
@@ -535,21 +548,21 @@ begin
 
         'top_products', (
             select coalesce(json_agg(t), '[]'::json) from (
-                select p.product_id, p.name,
+                select p.product_id, p.name, p.name_ar,
                        sum(oi.quantity)                 as units_sold,
                        sum(oi.quantity * oi.unit_price) as revenue
                   from order_items oi
                   join orders  o on o.order_id   = oi.order_id
                   join product p on p.product_id = oi.product_id
                  where o.status <> 'cancelled'
-                 group by p.product_id, p.name
+                 group by p.product_id, p.name, p.name_ar
                  order by units_sold desc, revenue desc
                  limit 5
             ) t),
 
         'top_rated', (
             select coalesce(json_agg(t), '[]'::json) from (
-                select product_id, name, avg_rating, review_count
+                select product_id, name, name_ar, avg_rating, review_count
                   from product_catalog
                  where review_count > 0
                  order by avg_rating desc, review_count desc
@@ -558,7 +571,7 @@ begin
 
         'low_stock', (
             select coalesce(json_agg(t), '[]'::json) from (
-                select product_id, name, stock
+                select product_id, name, name_ar, stock
                   from product
                  where stock <= 5
                  order by stock, name
@@ -566,7 +579,7 @@ begin
 
         'sales_by_category', (
             select coalesce(json_agg(t), '[]'::json) from (
-                select c.name as category,
+                select c.name as category, c.name_ar as category_ar,
                        coalesce(sum(s.quantity * s.unit_price), 0) as revenue,
                        coalesce(sum(s.quantity), 0)                as units
                   from category c
@@ -577,7 +590,7 @@ begin
                           join product p on p.product_id = oi.product_id
                          where o.status <> 'cancelled'
                   ) s on s.category_id = c.category_id
-                 group by c.category_id, c.name
+                 group by c.category_id, c.name, c.name_ar
                  order by revenue desc, c.name
             ) t),
 
@@ -613,89 +626,150 @@ grant  execute on function public.get_dashboard_stats() to authenticated;
 
 
 -- ---------------------------------------------------------------------
--- 8. Sample data
+-- 8. Sample data (English and Arabic)
+--    Product photos: Unsplash (https://unsplash.com), free to use under
+--    the Unsplash License. The URL asks Unsplash for a 4:5 crop.
 -- ---------------------------------------------------------------------
-insert into public.category (name, slug, description, image_url) values
-    ('Handmade Jewelry', 'jewelry',     'Rings, necklaces and bracelets shaped by hand by local makers.', 'images/categories/jewelry.svg'),
-    ('Decorations',      'decorations', 'Pottery, palm-leaf weaving and wall art for a warmer home.',      'images/categories/decorations.svg'),
-    ('Candles',          'candles',     'Hand-poured soy and beeswax candles with scents of the region.',  'images/categories/candles.svg'),
-    ('Accessories',      'accessories', 'Bags, wallets and scarves stitched and dyed by hand.',            'images/categories/accessories.svg'),
-    ('Gifts',            'gifts',       'Gift sets and keepsakes for Eid, Ramadan and every celebration.', 'images/categories/gifts.svg');
+insert into public.category (name, name_ar, slug, description, description_ar, image_url) values
+    ('Handmade Jewelry', 'مجوهرات يدوية', 'jewelry',
+     'Rings, necklaces and bracelets shaped by hand by local makers.',
+     'خواتم وقلائد وأساور يشكّلها صنّاع محليون بأيديهم.',
+     'images/categories/jewelry.svg'),
+    ('Decorations', 'ديكور', 'decorations',
+     'Pottery, palm-leaf weaving and wall art for a warmer home.',
+     'فخار وسعفيات ولوحات جدارية تمنح بيتك دفئًا.',
+     'images/categories/decorations.svg'),
+    ('Candles', 'شموع', 'candles',
+     'Hand-poured soy and beeswax candles with scents of the region.',
+     'شموع من الصويا وشمع العسل مصبوبة يدويًا بروائح من المنطقة.',
+     'images/categories/candles.svg'),
+    ('Accessories', 'إكسسوارات', 'accessories',
+     'Bags, wallets and scarves stitched and dyed by hand.',
+     'حقائب ومحافظ وأوشحة مخيطة ومصبوغة يدويًا.',
+     'images/categories/accessories.svg'),
+    ('Gifts', 'هدايا', 'gifts',
+     'Gift sets and keepsakes for Eid, Ramadan and every celebration.',
+     'أطقم هدايا وتذكارات للعيد ورمضان وكل مناسبة.',
+     'images/categories/gifts.svg');
 
-insert into public.product (category_id, name, description, price, stock, artisan, materials, image_url, is_featured)
-select c.category_id, v.name, v.description, v.price, v.stock, v.artisan, v.materials,
-       'images/categories/' || v.slug || '.svg', v.featured
+insert into public.product (category_id, name, name_ar, description, description_ar, price, stock,
+                            artisan, artisan_ar, materials, materials_ar, image_url, is_featured)
+select c.category_id, v.name, v.name_ar, v.description, v.description_ar, v.price, v.stock,
+       v.artisan, v.artisan_ar, v.materials, v.materials_ar,
+       'https://images.unsplash.com/photo-' || v.photo || '?auto=format&fit=crop&w=800&h=1000&q=80',
+       v.featured
 from (values
     -- Handmade Jewelry
-    ('jewelry', 'Sadu Pattern Silver Ring',
+    ('jewelry', 'Sadu Pattern Silver Ring', 'خاتم فضة بنقشة السدو',
      'A sterling silver band engraved by hand with a geometric pattern inspired by traditional Sadu weaving. Polished to a soft satin finish.',
-     145.00, 12, 'Mariam Al Ketbi', '925 sterling silver', true),
-    ('jewelry', 'Pearl Drop Necklace',
+     'خاتم من الفضة الإسترلينية محفور يدويًا بنقشة هندسية مستوحاة من نسيج السدو التقليدي، بلمسة نهائية ناعمة.',
+     145.00, 12, 'Mariam Al Ketbi', 'مريم الكتبي',
+     '925 sterling silver', 'فضة إسترلينية عيار 925', true, '1589674781759-c21c37956a44'),
+    ('jewelry', 'Pearl Drop Necklace', 'قلادة اللؤلؤة',
      'A single freshwater pearl on a fine gold-plated chain, a tribute to the pearl-diving heritage of the Gulf. Chain length 45 cm.',
-     260.00, 6, 'Noura Jewels', 'Freshwater pearl, gold-plated brass chain', true),
-    ('jewelry', 'Beaded Desert Bracelet',
+     'لؤلؤة مياه عذبة واحدة على سلسلة رفيعة مطلية بالذهب، تحية لتراث الغوص على اللؤلؤ في الخليج. طول السلسلة 45 سم.',
+     260.00, 6, 'Noura Jewels', 'مجوهرات نورة',
+     'Freshwater pearl, gold-plated brass chain', 'لؤلؤ مياه عذبة، سلسلة نحاس مطلية بالذهب', true, '1682629846138-7db022565bd5'),
+    ('jewelry', 'Beaded Desert Bracelet', 'سوار خرز الصحراء',
      'Sand, terracotta and turquoise glass beads strung by hand on a strong stretch cord. One size fits most wrists.',
-     75.00, 25, 'Layla Crafts', 'Glass beads, elastic cord', false),
-    ('jewelry', 'Hammered Brass Earrings',
+     'خرز زجاجي بألوان الرمل والطين والفيروز منظوم يدويًا على خيط مطاطي متين. مقاس واحد يناسب معظم المعاصم.',
+     75.00, 25, 'Layla Crafts', 'مشغولات ليلى',
+     'Glass beads, elastic cord', 'خرز زجاجي، خيط مطاطي', false, '1638768892257-8aec93a524e5'),
+    ('jewelry', 'Hammered Brass Earrings', 'أقراط نحاس مطروق',
      'Lightweight drop earrings hammered by hand so each pair catches the light differently. Hypoallergenic hooks.',
-     95.00, 4, 'Mariam Al Ketbi', 'Hammered brass, hypoallergenic steel hooks', false),
+     'أقراط خفيفة مطروقة يدويًا، فيلمع كل زوج بطريقة مختلفة. خطافات لا تسبب الحساسية.',
+     95.00, 4, 'Mariam Al Ketbi', 'مريم الكتبي',
+     'Hammered brass, hypoallergenic steel hooks', 'نحاس مطروق، خطافات فولاذ مضادة للحساسية', false, '1708220040828-9ab1673681d3'),
 
     -- Decorations
-    ('decorations', 'Hand-Thrown Clay Vase',
+    ('decorations', 'Hand-Thrown Clay Vase', 'مزهرية فخار مشكّلة يدويًا',
      'Thrown on the wheel and finished with a natural sand-coloured glaze. Every vase has small differences in shape and tone. Height 24 cm.',
-     180.00, 8, 'Al Hajar Pottery', 'Stoneware clay, natural glaze', true),
-    ('decorations', 'Palm Leaf Khoos Basket',
+     'مشكّلة على عجلة الفخار ومطلية بطلاء طبيعي بلون الرمل. لكل مزهرية اختلافات بسيطة في الشكل واللون. الارتفاع 24 سم.',
+     180.00, 8, 'Al Hajar Pottery', 'فخار الحجر',
+     'Stoneware clay, natural glaze', 'طين حجري، طلاء طبيعي', true, '1677761640321-b80251be00ca'),
+    ('decorations', 'Palm Leaf Khoos Basket', 'سلة خوص من سعف النخيل',
      'Woven from dried palm leaves using the traditional Khoos technique. Perfect for fruit, dates or as a planter cover. Diameter 30 cm.',
-     120.00, 15, 'Fatima Khoos Studio', 'Dried palm leaves', false),
-    ('decorations', 'Arabic Calligraphy Wall Art',
+     'منسوجة من سعف النخيل المجفف بطريقة الخوص التقليدية. مناسبة للفواكه والتمر أو غطاءً لأصيص النبات. القطر 30 سم.',
+     120.00, 15, 'Fatima Khoos Studio', 'استوديو فاطمة للخوص',
+     'Dried palm leaves', 'سعف نخيل مجفف', false, '1687398208176-d31e7fa47606'),
+    ('decorations', 'Arabic Calligraphy Wall Art', 'لوحة خط عربي',
      'An original calligraphy piece written with a reed pen on handmade cotton paper and framed in oak. Size 40 x 50 cm.',
-     220.00, 3, 'Hamad Ink', 'Ink on cotton paper, oak frame', false),
-    ('decorations', 'Macrame Wall Hanging',
+     'لوحة خط أصلية مكتوبة بقلم القصب على ورق قطني مصنوع يدويًا، في إطار من خشب البلوط. المقاس 40 × 50 سم.',
+     220.00, 3, 'Hamad Ink', 'حبر حمد',
+     'Ink on cotton paper, oak frame', 'حبر على ورق قطني، إطار بلوط', false, '1700306692751-1fd5f2b88443'),
+    ('decorations', 'Macrame Wall Hanging', 'معلّقة مكرمية جدارية',
      'A soft cotton rope wall hanging knotted by hand on a piece of driftwood. Adds texture to bedrooms and living rooms. Width 45 cm.',
-     135.00, 0, 'Knot & Loom', 'Cotton rope, driftwood', false),
+     'معلّقة جدارية من حبال القطن الناعمة معقودة يدويًا على قطعة خشب. تضيف لمسة دافئة لغرف النوم والجلوس. العرض 45 سم.',
+     135.00, 0, 'Knot & Loom', 'عقدة ونول',
+     'Cotton rope, driftwood', 'حبال قطن، خشب طبيعي', false, '1619808799783-db68de98fbe0'),
 
     -- Candles
-    ('candles', 'Oud & Amber Soy Candle',
+    ('candles', 'Oud & Amber Soy Candle', 'شمعة صويا بالعود والعنبر',
      'A hand-poured soy wax candle with warm notes of oud and amber. Cotton wick, around 45 hours of burn time.',
-     85.00, 30, 'Bukhoor Light Co.', 'Soy wax, cotton wick, oud fragrance oil', true),
-    ('candles', 'Rose & Saffron Candle',
+     'شمعة من شمع الصويا مصبوبة يدويًا بنفحات دافئة من العود والعنبر. فتيل قطني ومدة اشتعال نحو 45 ساعة.',
+     85.00, 30, 'Bukhoor Light Co.', 'نور البخور',
+     'Soy wax, cotton wick, oud fragrance oil', 'شمع صويا، فتيل قطني، زيت عطري بالعود', true, '1714228499605-367154d9bdb2'),
+    ('candles', 'Rose & Saffron Candle', 'شمعة الورد والزعفران',
      'Delicate Taif rose with a touch of saffron, poured in a reusable amber glass jar. Around 40 hours of burn time.',
-     90.00, 22, 'Bukhoor Light Co.', 'Soy wax, rose oil, saffron', false),
-    ('candles', 'Beeswax Pillar Candles (Set of 3)',
+     'ورد طائفي رقيق مع لمسة زعفران، مصبوبة في برطمان زجاجي يمكن إعادة استخدامه. مدة اشتعال نحو 40 ساعة.',
+     90.00, 22, 'Bukhoor Light Co.', 'نور البخور',
+     'Soy wax, rose oil, saffron', 'شمع صويا، زيت ورد، زعفران', false, '1638633552021-c846610e6467'),
+    ('candles', 'Beeswax Pillar Candles (Set of 3)', 'شموع أعمدة من شمع العسل (3 قطع)',
      'Three pure beeswax pillars rolled by hand. Beeswax burns slowly and cleanly with a gentle honey scent.',
-     110.00, 5, 'Hive & Wick', 'Pure beeswax, cotton wick', false),
-    ('candles', 'Date Palm Candle in Clay Pot',
+     'ثلاث شموع أعمدة من شمع العسل الخالص ملفوفة يدويًا. يشتعل شمع العسل ببطء ونظافة مع رائحة عسل خفيفة.',
+     110.00, 5, 'Hive & Wick', 'خلية وفتيل',
+     'Pure beeswax, cotton wick', 'شمع عسل خالص، فتيل قطني', false, '1636714528228-f469eefb3eef'),
+    ('candles', 'Date Palm Candle in Clay Pot', 'شمعة التمر في وعاء فخار',
      'A sweet date and cardamom scented candle poured into a small handmade clay pot that you can reuse after the candle ends.',
-     70.00, 18, 'Al Hajar Pottery', 'Soy wax, handmade clay pot', false),
+     'شمعة بعطر التمر والهيل مصبوبة في وعاء فخاري صغير مصنوع يدويًا، يمكنك استخدامه بعد انتهاء الشمعة.',
+     70.00, 18, 'Al Hajar Pottery', 'فخار الحجر',
+     'Soy wax, handmade clay pot', 'شمع صويا، وعاء فخار مصنوع يدويًا', false, '1739769928048-8132c48aae2e'),
 
     -- Accessories
-    ('accessories', 'Embroidered Leather Wallet',
+    ('accessories', 'Embroidered Leather Wallet', 'محفظة جلد مطرزة',
      'A slim full-grain leather wallet stitched by hand, with a small embroidered pattern on the front. Six card slots.',
-     160.00, 10, 'Saif Leatherworks', 'Full-grain leather, waxed cotton thread', false),
-    ('accessories', 'Sadu Woven Tote Bag',
+     'محفظة نحيفة من الجلد الطبيعي مخيطة يدويًا، بنقشة تطريز صغيرة على الواجهة. ست فتحات للبطاقات.',
+     160.00, 10, 'Saif Leatherworks', 'جلديات سيف',
+     'Full-grain leather, waxed cotton thread', 'جلد طبيعي، خيط قطني مشمّع', false, '1628483211662-9bcc692c46dc'),
+    ('accessories', 'Sadu Woven Tote Bag', 'حقيبة من نسيج السدو',
      'A sturdy everyday tote made from hand-woven Sadu fabric with a cotton lining and an inner pocket.',
-     195.00, 7, 'Fatima Khoos Studio', 'Wool Sadu weave, cotton lining', true),
-    ('accessories', 'Hand-Dyed Silk Scarf',
+     'حقيبة يومية متينة من قماش السدو المنسوج يدويًا، مع بطانة قطنية وجيب داخلي.',
+     195.00, 7, 'Fatima Khoos Studio', 'استوديو فاطمة للخوص',
+     'Wool Sadu weave, cotton lining', 'نسيج سدو من الصوف، بطانة قطنية', true, '1660695828417-9cc2724bf656'),
+    ('accessories', 'Hand-Dyed Silk Scarf', 'وشاح حرير مصبوغ يدويًا',
      'A lightweight silk scarf dyed by hand with natural indigo and pomegranate dyes. Size 180 x 70 cm.',
-     140.00, 9, 'Indigo Atelier', '100% silk, natural dyes', false),
-    ('accessories', 'Beaded Phone Strap',
+     'وشاح حرير خفيف مصبوغ يدويًا بصبغات طبيعية من النيلة والرمان. المقاس 180 × 70 سم.',
+     140.00, 9, 'Indigo Atelier', 'مشغل النيلي',
+     '100% silk, natural dyes', 'حرير 100%، صبغات طبيعية', false, '1517472292914-9570a594783b'),
+    ('accessories', 'Beaded Phone Strap', 'علّاقة هاتف من الخرز',
      'A colourful hand-beaded strap that clips to most phone cases, so your phone is always within reach.',
-     45.00, 40, 'Layla Crafts', 'Glass beads, nylon cord', false),
+     'علّاقة ملونة من الخرز المنظوم يدويًا تُثبَّت في معظم أغطية الهواتف، ليبقى هاتفك في متناول يدك.',
+     45.00, 40, 'Layla Crafts', 'مشغولات ليلى',
+     'Glass beads, nylon cord', 'خرز زجاجي، خيط نايلون', false, '1590338998338-9ec09a3e351d'),
 
     -- Gifts
-    ('gifts', 'Ramadan Lantern Gift Box',
+    ('gifts', 'Ramadan Lantern Gift Box', 'صندوق هدية فانوس رمضان',
      'A small hand-finished brass lantern with a beeswax tea light and a box of premium dates. Ready to give.',
-     240.00, 6, 'Hirfa Studio', 'Brass lantern, beeswax, dates', true),
-    ('gifts', 'Personalised Wooden Name Plate',
+     'فانوس نحاسي صغير مشغول يدويًا مع شمعة صغيرة من شمع العسل وعلبة تمر فاخر. جاهز للإهداء.',
+     240.00, 6, 'Baytna Studio', 'استوديو بيتنا',
+     'Brass lantern, beeswax, dates', 'فانوس نحاس، شمع عسل، تمر', true, '1792187907220-9c8ed3fcec46'),
+    ('gifts', 'Personalised Wooden Name Plate', 'لوحة اسم خشبية مخصصة',
      'A hand-carved acacia wood name plate in Arabic or English. Add the name in the order notes at checkout.',
-     125.00, 14, 'Timber Tales', 'Acacia wood, natural oil finish', false),
-    ('gifts', 'Handmade Soap & Candle Set',
+     'لوحة اسم من خشب الأكاسيا محفورة يدويًا بالعربية أو الإنجليزية. اكتب الاسم في ملاحظات الطلب عند إتمامه.',
+     125.00, 14, 'Timber Tales', 'حكايات الخشب',
+     'Acacia wood, natural oil finish', 'خشب أكاسيا، تشطيب بزيت طبيعي', false, '1624207827378-6d2e3d1a2a37'),
+    ('gifts', 'Handmade Soap & Candle Set', 'طقم صابون وشموع يدوي',
      'Two goat-milk soaps and four beeswax tea lights wrapped in a reusable cotton pouch.',
-     99.00, 20, 'Hive & Wick', 'Goat milk soap, beeswax, cotton pouch', false),
-    ('gifts', 'Finjan Coffee Cups (Set of 4)',
+     'قطعتا صابون بحليب الماعز وأربع شموع صغيرة من شمع العسل في كيس قطني يمكن إعادة استخدامه.',
+     99.00, 20, 'Hive & Wick', 'خلية وفتيل',
+     'Goat milk soap, beeswax, cotton pouch', 'صابون حليب الماعز، شمع عسل، كيس قطني', false, '1600857544200-b2f666a9a2ec'),
+    ('gifts', 'Finjan Coffee Cups (Set of 4)', 'فناجين قهوة (4 قطع)',
      'Four small stoneware cups for Arabic coffee, glazed by hand in desert sand and turquoise tones.',
-     150.00, 2, 'Al Hajar Pottery', 'Glazed stoneware', false)
-) as v(slug, name, description, price, stock, artisan, materials, featured)
+     'أربعة فناجين صغيرة من الفخار الحجري للقهوة العربية، مطلية يدويًا بدرجات الرمل والفيروز.',
+     150.00, 2, 'Al Hajar Pottery', 'فخار الحجر',
+     'Glazed stoneware', 'فخار حجري مطلي', false, '1615110675073-6502b7f3a925')
+) as v(slug, name, name_ar, description, description_ar, price, stock,
+        artisan, artisan_ar, materials, materials_ar, featured, photo)
 join public.category c on c.slug = v.slug;
 
 
@@ -711,9 +785,9 @@ join public.category c on c.slug = v.slug;
 --  where category_slug = 'candles' and price between 50 and 100 and stock > 0
 --  order by price;
 --
--- select name, price from public.product_catalog
---  where (name ilike '%silver%' or description ilike '%silver%')
---    and (name ilike '%ring%'   or description ilike '%ring%');
+-- select name, name_ar, price from public.product_catalog
+--  where (name ilike '%silver%' or name_ar ilike '%فضة%')
+--    and (name ilike '%ring%'   or name_ar ilike '%خاتم%');
 
 -- 9.3 Check the RLS policies:
 -- select tablename, policyname, cmd, roles from pg_policies where schemaname = 'public' order by tablename;

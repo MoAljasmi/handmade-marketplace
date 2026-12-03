@@ -27,6 +27,7 @@ async function loadProduct() {
         .eq("product_id", productId)
         .maybeSingle();
 
+    container.removeAttribute("aria-busy");
     if (error) {
         container.innerHTML = `<p class="alert alert--error">${escapeHtml(friendlyError(error))}</p>`;
         return;
@@ -38,57 +39,71 @@ async function loadProduct() {
 
     currentProduct = data;
     cacheProducts([data]);
-    document.title = `${data.name} | Hirfa`;
+    document.title = `${loc(data, "name")} | ${STORE.name}`;
     renderProduct(data);
 }
 
 function showNotFound() {
+    $("#product").removeAttribute("aria-busy");
     $("#product").innerHTML = `
-    <div class="empty-state">
-        <h1>Product not found</h1>
-        <p>This product may have been removed.</p>
-        <a href="products.html" class="btn">Back to the shop</a>
+    <div class="empty-state empty-state--wide">
+        <img class="empty-icon" src="${BRAND.icon}" alt="">
+        <h1>${tr("المنتج غير موجود", "Product not found")}</h1>
+        <p>${tr("ربما حُذف هذا المنتج أو تغيّر رابطه.", "This product may have been removed or its link has changed.")}</p>
+        <a href="products.html" class="btn">${tr("العودة إلى المنتجات", "Back to products")}</a>
     </div>`;
     $("#reviews-section").hidden = true;
     $("#related-section").hidden = true;
 }
 
+function stockText(p) {
+    if (p.stock <= 0) return tr("نفدت الكمية", "Sold out");
+    if (p.stock <= 5) return tr(`بقي ${p.stock} فقط في المخزون`, `Only ${p.stock} left in stock`);
+    return tr(`متوفر (${p.stock} قطعة)`, `In stock (${p.stock} pieces)`);
+}
+
 function renderProduct(p) {
     const soldOut = p.stock <= 0;
     const maxQty = Math.min(p.stock, STORE.maxQuantity);
+    const reviews = Number(p.review_count) || 0;
+    const name = loc(p, "name");
+    const materials = loc(p, "materials");
     $("#breadcrumb-category").innerHTML =
-        `<a href="products.html?category=${encodeURIComponent(p.category_slug)}">${escapeHtml(p.category_name)}</a>`;
-    $("#breadcrumb-name").textContent = p.name;
+        `<a href="products.html?category=${encodeURIComponent(p.category_slug)}">${dbText(loc(p, "category_name"))}</a>`;
+    $("#breadcrumb-name").innerHTML = dbText(name);
 
     $("#product").innerHTML = `
     <div class="product-detail__media" style="background:${tintFor(p.product_id)}">
-        <img src="${escapeHtml(productImage(p))}" alt="${escapeHtml(p.name)}">
+        <img src="${escapeHtml(productImage(p))}" alt="${escapeHtml(name)}">
     </div>
     <div class="product-detail__info">
-        <p class="eyebrow">${escapeHtml(p.category_name)}</p>
-        <h1>${escapeHtml(p.name)}</h1>
-        <p class="product-detail__artisan">Handmade by <strong>${escapeHtml(p.artisan)}</strong></p>
-        <a href="#reviews-section" class="rating-line">
-            ${starsHtml(p.avg_rating)}
-            <span>${Number(p.avg_rating).toFixed(1)} &middot; ${p.review_count} review${Number(p.review_count) === 1 ? "" : "s"}</span>
+        <a class="project-chip" href="${projectUrl(p.artisan)}">
+            <img src="${BRAND.icon}" alt="" width="30" height="30">
+            <span>${tr("من مشروع", "By")} ${dbText(loc(p, "artisan"))}</span>
         </a>
-        <p class="product-detail__price">${formatMoney(p.price)} <span class="muted">incl. VAT</span></p>
-        <p class="stock ${soldOut ? "stock--out" : p.stock <= 5 ? "stock--low" : "stock--in"}">
-            ${soldOut ? "Sold out" : p.stock <= 5 ? `Only ${p.stock} left in stock` : `In stock (${p.stock} available)`}
-        </p>
-        <p class="product-detail__description">${escapeHtml(p.description)}</p>
-        ${p.materials ? `<p><strong>Materials:</strong> ${escapeHtml(p.materials)}</p>` : ""}
+        <h1>${dbText(name)}</h1>
+        <p class="eyebrow">${dbText(loc(p, "category_name"))}</p>
+        <div>
+            <a href="#reviews-section" class="rating-line">
+                ${starsHtml(p.avg_rating)}
+                <span>${Number(p.avg_rating).toFixed(1)} · ${countLabel(reviews, REVIEW_FORMS)}</span>
+            </a>
+        </div>
+        <p class="product-detail__price">${formatMoney(p.price)} <span class="muted">${tr("شامل الضريبة", "VAT included")}</span></p>
+        <p class="stock ${soldOut ? "stock--out" : p.stock <= 5 ? "stock--low" : "stock--in"}">${stockText(p)}</p>
+        <p class="product-detail__description">${dbText(loc(p, "description"))}</p>
+        ${materials ? `<p><strong>${tr("الخامات:", "Materials:")}</strong> ${dbText(materials)}</p>` : ""}
 
         <form id="add-form" class="add-form">
-            <label for="quantity">Quantity</label>
+            <label for="quantity">${tr("الكمية", "Quantity")}</label>
             <input type="number" id="quantity" name="quantity" min="1" max="${Math.max(maxQty, 1)}" value="1" ${soldOut ? "disabled" : ""} required>
-            <button type="submit" class="btn btn--large" ${soldOut ? "disabled" : ""}>${soldOut ? "Sold out" : "Add to cart"}</button>
+            <button type="submit" class="btn btn--large" ${soldOut ? "disabled" : ""}>${soldOut ? tr("نفدت الكمية", "Sold out") : tr("أضف إلى السلة", "Add to cart")}</button>
         </form>
 
         <ul class="perks">
-            <li>Delivery across all 7 emirates in 2 to 4 working days</li>
-            <li>Free delivery on orders from ${formatMoney(STORE.freeDeliveryFrom)}</li>
-            <li>Pay by cash or card when your order arrives</li>
+            <li>${tr("توصيل لكل الإمارات السبع خلال 2 إلى 4 أيام عمل", "Delivery to all seven emirates in 2 to 4 working days")}</li>
+            <li>${tr(`توصيل مجاني للطلبات من ${formatMoney(STORE.freeDeliveryFrom)}`, `Free delivery on orders from ${formatMoney(STORE.freeDeliveryFrom)}`)}</li>
+            <li>${tr("ادفع نقدًا أو بالبطاقة عند استلام طلبك", "Pay by cash or card when your order arrives")}</li>
         </ul>
     </div>`;
 
@@ -97,16 +112,16 @@ function renderProduct(p) {
         event.preventDefault();
         const qty = Number(form.quantity.value);
         if (!Number.isInteger(qty) || qty < 1 || qty > maxQty) {
-            showToast(`Please choose between 1 and ${maxQty}.`, "error");
+            showToast(tr(`اختر كمية بين 1 و${maxQty}.`, `Choose a quantity between 1 and ${maxQty}.`), "error");
             return;
         }
         const added = Cart.add(p, qty);
         if (added === 0) {
-            showToast("You already have all available stock in your cart.", "error");
+            showToast(tr("كل الكمية المتوفرة موجودة في سلتك بالفعل.", "All the available stock is already in your cart."), "error");
         } else if (added < qty) {
-            showToast(`Only ${added} more could be added (stock limit).`, "error");
+            showToast(tr(`أُضيفت ${added} فقط بسبب الكمية المتوفرة.`, `Only ${added} added because of the available stock.`), "error");
         } else {
-            showToast(`${p.name} added to your cart`);
+            showToast(tr(`أُضيف «${name}» إلى السلة`, `"${name}" was added to your cart`));
         }
     });
 }
@@ -149,53 +164,63 @@ function renderReviewSummary(reviews) {
     $("#review-summary").innerHTML = `
         <p class="review-summary__score">${average.toFixed(1)}</p>
         ${starsHtml(average)}
-        <p class="muted">${count} review${count === 1 ? "" : "s"}</p>
+        <p class="muted">${countLabel(count, REVIEW_FORMS)}</p>
         <div class="bars">${bars}</div>`;
 }
 
 function renderReviewList(reviews) {
     const list = $("#review-list");
     if (reviews.length === 0) {
-        list.innerHTML = '<p class="muted">No reviews yet. Customers who buy this item can be the first to review it.</p>';
+        list.innerHTML = `
+        <div class="empty-state">
+            <img class="empty-icon" src="${BRAND.icon}" alt="">
+            <p>${tr("لا توجد تقييمات بعد. من يشتري هذا المنتج يمكنه أن يكون أول من يقيّمه.", "No reviews yet. Buy this product and be the first to review it.")}</p>
+        </div>`;
         return;
     }
     list.innerHTML = reviews.map(r => `
         <article class="review${currentUser && r.customer_id === currentUser.id ? " review--mine" : ""}">
             <header>
                 ${starsHtml(r.rating)}
-                <strong>${escapeHtml(r.reviewer_name)}</strong>
-                <span class="badge badge--success">Verified buyer</span>
-                <span class="muted">${formatDate(r.created_at)}${r.updated_at ? " (edited)" : ""}</span>
+                <strong>${dbText(r.reviewer_name)}</strong>
+                <span class="badge badge--success">${tr("مشترٍ موثّق", "Verified buyer")}</span>
+                <span class="muted">${formatDate(r.created_at)}${r.updated_at ? tr(" (معدّل)", " (edited)") : ""}</span>
             </header>
-            ${r.comment ? `<p>${escapeHtml(r.comment)}</p>` : ""}
+            ${r.comment ? `<p>${dbText(r.comment)}</p>` : ""}
         </article>`).join("");
 }
 
 function renderReviewForm() {
     const box = $("#review-form-box");
     if (!currentUser) {
-        box.innerHTML = `<p>Bought this item? <a href="login.html?redirect=${encodeURIComponent(currentPageWithQuery())}">Log in</a> to write a review.</p>`;
+        const loginLink = `login.html?redirect=${encodeURIComponent(currentPageWithQuery())}`;
+        box.innerHTML = `<p style="margin:0">${tr(
+            `اشتريت هذا المنتج؟ <a href="${loginLink}">سجّل الدخول</a> لتكتب تقييمك.`,
+            `Bought this product? <a href="${loginLink}">Log in</a> to write a review.`)}</p>`;
         return;
     }
 
     const editing = Boolean(myReview);
+    const starName = n => IS_EN
+        ? `${n} star${n === 1 ? "" : "s"}`
+        : (n === 1 ? "نجمة واحدة" : n === 2 ? "نجمتان" : `${n} نجوم`);
     box.innerHTML = `
     <form id="review-form" class="review-form" novalidate>
-        <h3>${editing ? "Edit your review" : "Write a review"}</h3>
+        <h3>${editing ? tr("عدّل تقييمك", "Edit your review") : tr("اكتب تقييمك", "Write a review")}</h3>
         <fieldset class="star-input">
-            <legend>Your rating</legend>
+            <legend>${tr("تقييمك", "Your rating")}</legend>
             ${[5, 4, 3, 2, 1].map(n => `
                 <input type="radio" id="star-${n}" name="rating" value="${n}" ${myReview && myReview.rating === n ? "checked" : ""}>
-                <label for="star-${n}" title="${n} star${n > 1 ? "s" : ""}">&#9733;<span class="sr-only">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}
+                <label for="star-${n}" title="${starName(n)}">&#9733;<span class="sr-only">${starName(n)}</span></label>`).join("")}
         </fieldset>
-        <label for="comment">Your review (optional)</label>
-        <textarea id="comment" name="comment" rows="4" maxlength="1000" placeholder="What did you like about it?">${escapeHtml(myReview ? myReview.comment || "" : "")}</textarea>
+        <label for="comment">${tr("رأيك في المنتج (اختياري)", "Your opinion (optional)")}</label>
+        <textarea id="comment" name="comment" rows="4" maxlength="1000" placeholder="${tr("ما الذي أعجبك فيه؟", "What did you like about it?")}">${escapeHtml(myReview ? myReview.comment || "" : "")}</textarea>
         <div id="review-message" class="alert" hidden></div>
         <div class="form-actions">
-            <button type="submit" class="btn">${editing ? "Update review" : "Submit review"}</button>
-            ${editing ? '<button type="button" class="btn btn--ghost btn--danger" id="delete-review">Delete review</button>' : ""}
+            <button type="submit" class="btn">${editing ? tr("حفظ التعديل", "Save changes") : tr("أرسل التقييم", "Submit review")}</button>
+            ${editing ? `<button type="button" class="btn btn--ghost btn--danger" id="delete-review">${tr("احذف التقييم", "Delete review")}</button>` : ""}
         </div>
-        <p class="hint">Only customers who have ordered this product can review it.</p>
+        <p class="hint">${tr("يمكن فقط لمن طلب هذا المنتج أن يقيّمه.", "Only customers who ordered this product can review it.")}</p>
     </form>`;
 
     const form = $("#review-form");
@@ -212,7 +237,7 @@ async function submitReview(event) {
     const comment = form.comment.value.trim();
 
     if (!rating) {
-        showMessage(message, "Please choose a rating from 1 to 5 stars.", "error");
+        showMessage(message, tr("اختر تقييمًا من نجمة إلى خمس نجوم.", "Choose a rating from one to five stars."), "error");
         return;
     }
 
@@ -236,13 +261,13 @@ async function submitReview(event) {
     button.disabled = false;
     if (result.error) {
         const text = result.error.code === "42501"
-            ? "Only customers who have ordered this product can review it."
+            ? tr("يمكن فقط لمن طلب هذا المنتج أن يقيّمه.", "Only customers who ordered this product can review it.")
             : friendlyError(result.error);
         showMessage(message, text, "error");
         return;
     }
 
-    showToast(myReview ? "Your review was updated" : "Thank you for your review!");
+    showToast(myReview ? tr("حُفظ تعديل تقييمك", "Your review was updated") : tr("شكرًا لتقييمك!", "Thank you for your review!"));
     await refreshAfterReviewChange();
 }
 
@@ -250,7 +275,7 @@ async function deleteReview(event) {
     const button = event.currentTarget;
     if (button.dataset.confirm !== "yes") {
         button.dataset.confirm = "yes";
-        button.textContent = "Click again to delete";
+        button.textContent = tr("اضغط مرة أخرى للحذف", "Click again to delete");
         return;
     }
     // DELETE: remove my review
@@ -259,7 +284,7 @@ async function deleteReview(event) {
         showMessage($("#review-message"), friendlyError(error), "error");
         return;
     }
-    showToast("Your review was deleted");
+    showToast(tr("حُذف تقييمك", "Your review was deleted"));
     await refreshAfterReviewChange();
 }
 

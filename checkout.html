@@ -1,79 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout | Hirfa</title>
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="Checkout | Baytna">إتمام الطلب | بيتنا</title>
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="checkout">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
         <div class="page-head">
-            <h1>Checkout</h1>
-            <p class="muted">Delivery details and payment method.</p>
+            <h1 data-en="Checkout">إتمام الطلب</h1>
+            <p class="muted" data-en="Delivery details and payment method.">بيانات التوصيل وطريقة الدفع.</p>
         </div>
 
         <div id="checkout-layout" class="checkout-layout">
             <form id="checkout-form" class="card form" novalidate>
-                <h2>Delivery details</h2>
+                <h2 data-en="Delivery details">بيانات التوصيل</h2>
                 <div class="field">
-                    <label for="receiver">Full name</label>
+                    <label for="receiver" data-en="Full name">الاسم الكامل</label>
                     <input type="text" id="receiver" name="receiver" autocomplete="name" required minlength="3" maxlength="100">
                 </div>
                 <div class="field-grid">
                     <div class="field">
-                        <label for="phone">Mobile number</label>
+                        <label for="phone" data-en="Mobile number">رقم الجوال</label>
                         <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="050 123 4567" required>
                     </div>
                     <div class="field">
-                        <label for="city">Emirate</label>
+                        <label for="city" data-en="Emirate">الإمارة</label>
                         <select id="city" name="city" required>
-                            <option value="">Choose an emirate</option>
+                            <option value="" data-en="Choose the emirate">اختر الإمارة</option>
                         </select>
                     </div>
                 </div>
                 <div class="field">
-                    <label for="address">Address</label>
-                    <textarea id="address" name="address" rows="3" autocomplete="street-address" placeholder="Area, street, building and flat number" required maxlength="300"></textarea>
+                    <label for="address" data-en="Address">العنوان</label>
+                    <textarea id="address" name="address" rows="3" autocomplete="street-address" placeholder="المنطقة، الشارع، المبنى ورقم الشقة" data-en-placeholder="Area, street, building and flat number" required maxlength="300"></textarea>
                 </div>
                 <div class="field">
-                    <label for="notes">Order notes (optional)</label>
-                    <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="For example, the name to engrave on a name plate"></textarea>
+                    <label for="notes" data-en="Order notes (optional)">ملاحظات على الطلب (اختياري)</label>
+                    <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="مثلًا: الاسم المطلوب حفره على لوحة الاسم" data-en-placeholder="For example: the name to carve on the name plate"></textarea>
                 </div>
                 <label class="checkbox">
                     <input type="checkbox" id="saveAddress" name="saveAddress" checked>
-                    <span>Save these details to my account</span>
+                    <span data-en="Save these details to my account">احفظ هذه البيانات في حسابي</span>
                 </label>
 
-                <h2>Payment method</h2>
+                <h2 data-en="Payment method">طريقة الدفع</h2>
                 <div class="payment-options">
                     <label class="payment-option">
                         <input type="radio" name="payment" value="cash_on_delivery" checked>
-                        <span><strong>Cash on delivery</strong><br><span class="muted">Pay the courier in cash.</span></span>
+                        <span><strong data-en="Cash on delivery">الدفع نقدًا عند الاستلام</strong><br><span class="muted" data-en="Pay the courier in cash.">ادفع للمندوب نقدًا.</span></span>
                     </label>
                     <label class="payment-option">
                         <input type="radio" name="payment" value="card_on_delivery">
-                        <span><strong>Card on delivery</strong><br><span class="muted">The courier brings a card machine.</span></span>
+                        <span><strong data-en="Card on delivery">الدفع بالبطاقة عند الاستلام</strong><br><span class="muted" data-en="The courier brings a card machine.">يحضر المندوب جهاز الدفع بالبطاقة.</span></span>
                     </label>
                 </div>
-                <p class="hint">We never ask for card numbers on this website. Online card payment through a payment gateway is planned for a later version.</p>
+                <p class="hint" data-en="This site never asks for your card number. Online payment through a payment gateway is planned for a later version.">لا نطلب رقم بطاقتك في هذا الموقع أبدًا. الدفع الإلكتروني عبر بوابة دفع مخطط له في نسخة لاحقة.</p>
 
                 <div id="checkout-message" class="alert" hidden></div>
-                <button type="submit" id="place-order" class="btn btn--large btn--block">Place order</button>
+                <button type="submit" id="place-order" class="btn btn--large btn--block" data-en="Place order">تأكيد الطلب</button>
             </form>
 
             <aside class="card order-summary" aria-labelledby="order-summary-title">
-                <h2 id="order-summary-title">Your order</h2>
+                <h2 id="order-summary-title" data-en="Your order">طلبك</h2>
                 <ul id="summary-items" class="summary-list"></ul>
                 <div id="summary-totals"></div>
-                <a href="cart.html" class="text-link">Edit cart</a>
+                <a href="cart.html" class="text-link" data-en="Edit cart">تعديل السلة</a>
             </aside>
         </div>
     </main>

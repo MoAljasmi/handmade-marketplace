@@ -1,94 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Hirfa | Handmade Marketplace</title>
-    <meta name="description" content="About Hirfa, our makers, delivery, payment and privacy policies.">
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="About Baytna | Baytna">عن بيتنا | بيتنا</title>
+    <meta name="description" content="تعرّف على بيتنا، وسياسات التوصيل والدفع والخصوصية والتقييمات." data-en-content="Learn about Baytna and its delivery, payment, privacy and review policies.">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="about">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="page">
         <section class="container about-hero">
-            <p class="eyebrow">About us</p>
-            <h1>Hirfa means &ldquo;craft&rdquo;</h1>
-            <p class="lead">Hirfa brings handmade products from small makers in the UAE to customers who value
-            quality, local heritage and pieces that nobody else has. We handle the website, orders and delivery,
-            so makers can spend their time making.</p>
+            <div>
+                <p class="eyebrow" data-en="About Baytna">عن بيتنا</p>
+                <h1 data-en="A home for home businesses">بيت يجمع المشاريع المنزلية</h1>
+                <p class="lead" data-en="Baytna (&quot;our home&quot;) brings products from home businesses in the UAE together in one place. The outline of the house in our logo is where each business begins, and the box is the product on its way to your home. We take care of the website, orders and delivery, so the makers can focus on making.">بيتنا منصة تعرض منتجات المشاريع المنزلية في الإمارات في مكان واحد. حدود البيت في شعارنا تمثّل مكان بداية المشروع، والعلبة تمثّل المنتج في طريقه إلى بيتك. نحن نهتم بالموقع والطلبات والتوصيل، ليتفرّغ أصحاب المشاريع لصنع منتجاتهم.</p>
+            </div>
+            <img class="about-hero__mark" src="images/brand/Baytna-Icon.svg" alt="" width="168" height="168">
         </section>
 
         <section class="section section--tinted">
             <div class="container steps">
                 <article class="step">
                     <span class="step__number">1</span>
-                    <h2>Browse and search</h2>
-                    <p>Find products by keyword, category, price, rating and availability.</p>
+                    <h2 data-en="Browse and search">تصفّح وابحث</h2>
+                    <p data-en="Find products by keyword, category, price, rating or stock, or browse the home businesses.">اعثر على المنتجات بالكلمة أو القسم أو السعر أو التقييم أو التوفر، أو تصفّح المشاريع المنزلية.</p>
                 </article>
                 <article class="step">
                     <span class="step__number">2</span>
-                    <h2>Order in minutes</h2>
-                    <p>Add items to your cart, enter your address and choose to pay by cash or card on delivery.</p>
+                    <h2 data-en="Order in minutes">اطلب في دقائق</h2>
+                    <p data-en="Add products to your cart, enter your address, and pay by cash or card on delivery.">أضف المنتجات إلى السلة، واكتب عنوانك، واختر الدفع نقدًا أو بالبطاقة عند الاستلام.</p>
                 </article>
                 <article class="step">
                     <span class="step__number">3</span>
-                    <h2>Receive and review</h2>
-                    <p>Your order arrives in 2 to 4 working days. Tell other customers what you think.</p>
+                    <h2 data-en="Receive and review">استلم وقيّم</h2>
+                    <p data-en="Your order arrives in 2 to 4 working days. Share your opinion to help others.">يصلك طلبك خلال 2 إلى 4 أيام عمل. شارك رأيك ليستفيد غيرك.</p>
                 </article>
             </div>
         </section>
 
         <section class="container section policies">
             <article id="delivery" class="card">
-                <h2>Delivery</h2>
+                <h2 data-en="Delivery">التوصيل</h2>
                 <ul>
-                    <li>We deliver to all seven emirates in 2 to 4 working days.</li>
-                    <li>Delivery costs AED 15 and is free for orders from AED 200.</li>
-                    <li>You can cancel an order from <a href="account.html">My account</a> while it is still pending.</li>
+                    <li data-en="We deliver to all seven emirates in 2 to 4 working days.">نوصّل إلى الإمارات السبع خلال 2 إلى 4 أيام عمل.</li>
+                    <li data-en="Delivery costs AED 15 and is free for orders from AED 200.">رسوم التوصيل 15 درهمًا، ومجاني للطلبات من 200 درهم.</li>
+                    <li data-en-html="You can cancel an order from &lt;a href=&quot;account.html&quot;&gt;My account&lt;/a&gt; while it is still pending.">يمكنك إلغاء الطلب من <a href="account.html">حسابي</a> ما دام قيد الانتظار.</li>
                 </ul>
             </article>
             <article id="payment" class="card">
-                <h2>Payment and prices</h2>
+                <h2 data-en="Payment and prices">الدفع والأسعار</h2>
                 <ul>
-                    <li>All prices are in UAE dirhams (AED) and include 5% VAT.</li>
-                    <li>Pay by cash or card when the courier arrives.</li>
-                    <li>This website never asks for or stores card numbers.</li>
+                    <li data-en="All prices are in UAE dirhams and include 5% VAT.">كل الأسعار بالدرهم الإماراتي وتشمل ضريبة القيمة المضافة 5%.</li>
+                    <li data-en="Pay by cash or card when the courier arrives.">ادفع نقدًا أو بالبطاقة عند وصول المندوب.</li>
+                    <li data-en="This site never asks for or stores your card number.">لا يطلب هذا الموقع رقم بطاقتك ولا يحفظه أبدًا.</li>
                 </ul>
             </article>
             <article id="privacy" class="card">
-                <h2>Privacy</h2>
+                <h2 data-en="Privacy">الخصوصية</h2>
                 <ul>
-                    <li>We collect your name, e-mail, phone number and delivery address only to process your orders.</li>
-                    <li>Passwords are handled by our authentication provider and are never stored in our database.</li>
-                    <li>Each customer can see only their own profile and orders. Reviews show your first name and last initial.</li>
-                    <li>You can update your details at any time, or ask us to delete your account.</li>
+                    <li data-en="We collect your name, e-mail, mobile number and delivery address only to fulfil your orders.">نجمع اسمك وبريدك ورقم جوالك وعنوان التوصيل فقط لتنفيذ طلباتك.</li>
+                    <li data-en="Passwords are handled by the login provider and are never stored in our database.">كلمات المرور يتولاها مزوّد خدمة الدخول، ولا تُحفظ في قاعدة بياناتنا.</li>
+                    <li data-en="Each customer can see only their own profile and orders. Reviews show your first name and the first letter of your family name.">كل عميل يرى ملفه وطلباته فقط. وتظهر في التقييمات باسمك الأول والحرف الأول من اسم العائلة.</li>
+                    <li data-en="You can edit your details at any time or ask us to delete your account.">يمكنك تعديل بياناتك في أي وقت، أو طلب حذف حسابك.</li>
                 </ul>
             </article>
             <article id="reviews" class="card">
-                <h2>Reviews you can trust</h2>
+                <h2 data-en="Trusted reviews">تقييمات موثوقة</h2>
                 <ul>
-                    <li>Only customers who ordered a product can review it.</li>
-                    <li>Each customer can leave one review per product, and can edit or delete it.</li>
-                    <li>We do not pay for reviews or remove honest negative ones.</li>
+                    <li data-en="Only customers who ordered a product can review it.">لا يقيّم المنتج إلا من طلبه.</li>
+                    <li data-en="Each customer can write one review per product, and can edit or delete it.">لكل عميل تقييم واحد لكل منتج، ويمكنه تعديله أو حذفه.</li>
+                    <li data-en="We never pay for reviews and never remove honest negative reviews.">لا ندفع مقابل التقييمات ولا نحذف التقييمات السلبية الصادقة.</li>
                 </ul>
             </article>
         </section>
 
         <section class="container section">
-            <h2>The team</h2>
-            <p class="muted">INT424 E-Commerce final project, section 2B3B.</p>
+            <h2 data-en="Our team">فريق العمل</h2>
+            <p class="muted" data-en="Final project for INT424 E-Commerce, section 2B3B.">المشروع النهائي لمادة INT424 التجارة الإلكترونية، الشعبة 2B3B.</p>
             <div class="team">
                 <div class="team__member"><strong>Mohammed Aljasmi</strong><span class="muted">202120214</span></div>
                 <div class="team__member"><strong>Mohamad Ahmad Altamimi</strong><span class="muted">202210797</span></div>
                 <div class="team__member"><strong>Ahmed Burhan</strong><span class="muted">202220266</span></div>
                 <div class="team__member"><strong>Omar Ashraf Salem</strong><span class="muted">202120085</span></div>
             </div>
+            <p class="muted photo-credit" data-en-html="Product photos: &lt;a href=&quot;https://unsplash.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Unsplash&lt;/a&gt; (free Unsplash License).">صور المنتجات من <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (رخصة Unsplash المجانية).</p>
         </section>
     </main>
 

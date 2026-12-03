@@ -1,6 +1,7 @@
 /*
  * products.js - products.html
  *   Search, category filter, sorting and SMART SEARCH.
+ *   Search words can be Arabic or English.
  *   Every filter becomes part of the Supabase REST query, so the
  *   database does the searching (no hardcoded product arrays).
  */
@@ -9,13 +10,16 @@ const filterForm = $("#filters");
 const productGrid = $("#product-grid");
 const resultCount = $("#result-count");
 
+/* Names are sorted in the language of the page */
+const NAME_COLUMN = IS_EN ? "name" : "name_ar";
+
 const SORTS = {
-    featured:   [["is_featured", false], ["name", true]],
-    price_asc:  [["price", true], ["name", true]],
-    price_desc: [["price", false], ["name", true]],
+    featured:   [["is_featured", false], [NAME_COLUMN, true]],
+    price_asc:  [["price", true], [NAME_COLUMN, true]],
+    price_desc: [["price", false], [NAME_COLUMN, true]],
     rating:     [["avg_rating", false], ["review_count", false]],
     newest:     [["created_at", false]],
-    name:       [["name", true]]
+    name:       [[NAME_COLUMN, true]]
 };
 
 /* Keep only letters, numbers and hyphens so the keywords cannot break
@@ -70,10 +74,11 @@ function buildQuery(filters) {
     let query = supabaseClient.from("product_catalog").select("*");
 
     // Multiple keywords: every keyword must appear in the name,
-    // description, artisan, materials or category name.
+    // description, maker, materials or category, in Arabic or English.
     const words = getKeywords(filters.q);
     const fieldsFor = word =>
-        ["name", "description", "artisan", "materials", "category_name"]
+        ["name", "name_ar", "description", "description_ar", "artisan", "artisan_ar",
+         "materials", "materials_ar", "category_name", "category_name_ar"]
             .map(field => `${field}.ilike.*${word}*`)
             .join(",");
     if (words.length === 1) {
@@ -96,18 +101,18 @@ function buildQuery(filters) {
 
 function describeFilters(filters, count) {
     const parts = [];
-    if (filters.q) parts.push(`matching "${filters.q}"`);
+    if (filters.q) parts.push(tr(`تطابق «${filters.q}»`, `matching "${filters.q}"`));
     if (filters.category) {
         const option = filterForm.category.selectedOptions[0];
-        parts.push(`in ${option ? option.textContent : filters.category}`);
+        const name = option ? option.textContent : filters.category;
+        parts.push(tr(`في قسم ${name}`, `in ${name}`));
     }
-    if (filters.min && filters.max) parts.push(`between ${formatMoney(filters.min)} and ${formatMoney(filters.max)}`);
-    else if (filters.min) parts.push(`from ${formatMoney(filters.min)}`);
-    else if (filters.max) parts.push(`up to ${formatMoney(filters.max)}`);
-    if (filters.rating) parts.push(`rated ${filters.rating}+ stars`);
-    if (filters.inStock) parts.push("in stock");
-    const noun = count === 1 ? "product" : "products";
-    return `${count} ${noun}${parts.length ? " " + parts.join(", ") : ""}`;
+    if (filters.min && filters.max) parts.push(tr(`بين ${formatMoney(filters.min)} و${formatMoney(filters.max)}`, `between ${formatMoney(filters.min)} and ${formatMoney(filters.max)}`));
+    else if (filters.min) parts.push(tr(`من ${formatMoney(filters.min)}`, `from ${formatMoney(filters.min)}`));
+    else if (filters.max) parts.push(tr(`حتى ${formatMoney(filters.max)}`, `up to ${formatMoney(filters.max)}`));
+    if (filters.rating) parts.push(tr(`بتقييم ${filters.rating} نجوم فأكثر`, `rated ${filters.rating} stars and up`));
+    if (filters.inStock) parts.push(tr("المتوفرة فقط", "in stock only"));
+    return `${countLabel(count, PRODUCT_FORMS)}${parts.length ? " " + parts.join(tr("، ", ", ")) : ""}`;
 }
 
 let searchToken = 0;
@@ -122,7 +127,7 @@ async function runSearch() {
     const filters = readFilters();
     const priceError = $("#price-error");
     if (filters.min !== "" && filters.max !== "" && Number(filters.min) > Number(filters.max)) {
-        showMessage(priceError, "Minimum price must be lower than maximum price.", "error");
+        showMessage(priceError, tr("يجب أن يكون أقل سعر أصغر من أعلى سعر.", "The lowest price must be less than the highest price."), "error");
         return;
     }
     showMessage(priceError, "");
@@ -147,19 +152,20 @@ async function runSearch() {
     productGrid.innerHTML = data.length
         ? data.map(productCardHtml).join("")
         : `<div class="empty-state empty-state--wide">
-               <h2>No products found</h2>
-               <p>Try fewer keywords, a wider price range or another category.</p>
-               <button type="button" class="btn btn--ghost" id="clear-empty">Clear all filters</button>
+               <img class="empty-icon" src="images/brand/Baytna-Icon.svg" alt="">
+               <h2>${tr("لا توجد منتجات مطابقة", "No matching products")}</h2>
+               <p>${tr("جرّب كلمات أقل، أو نطاق سعر أوسع، أو قسمًا آخر.", "Try fewer words, a wider price range or another category.")}</p>
+               <button type="button" class="btn btn--ghost" id="clear-empty">${tr("مسح كل عوامل التصفية", "Clear all filters")}</button>
            </div>`;
 }
 
 async function loadCategoryOptions() {
     if (!supabaseClient) return;
-    const { data, error } = await supabaseClient.from("category").select("name, slug").order("name");
+    const { data, error } = await supabaseClient.from("category").select("name, name_ar, slug").order("category_id");
     if (error) return;
     filterForm.category.insertAdjacentHTML(
         "beforeend",
-        data.map(c => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join("")
+        data.map(c => `<option value="${escapeHtml(c.slug)}">${escapeHtml(loc(c, "name"))}</option>`).join("")
     );
 }
 

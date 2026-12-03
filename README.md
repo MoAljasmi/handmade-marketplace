@@ -1,8 +1,10 @@
-# Hirfa – Handmade Products Marketplace
+# Baytna (بيتنا) – Handmade Products Marketplace
 
 **INT424 E-Commerce – Final Project (Project 3: Handmade Products Marketplace)**
 
-Hirfa ("craft" in Arabic) is an online marketplace for handmade jewelry, decorations, candles, accessories and gifts made by artisans in the UAE. Customers can search the catalogue, buy products, follow their orders and review the items they bought.
+Baytna ("our home" in Arabic) is an online marketplace that brings the products of home businesses in the UAE together in one place: handmade jewelry, decorations, candles, accessories and gifts. Its tagline is «من بيوتهم إلى بيتك» ("from their homes to yours"). Customers can search the catalogue, browse the home businesses, buy products, follow their orders and review the items they bought.
+
+The website is bilingual: Arabic (right to left, the default) and English (left to right). The language switch in the header and footer changes the whole interface, including the product data, and the choice is remembered on the visitor's device.
 
 | | |
 |---|---|
@@ -25,21 +27,25 @@ Section: 2B3B
 - **Product catalogue from Supabase**: products, categories, prices, stock and ratings are read from the database (nothing is hardcoded).
 - **Categories, search, filters and sorting**: keyword search, category filter, sort by price, rating, date or name.
 - **Smart search**: several keywords at once (every word must match), price range, minimum rating, "in stock only", plus one-click shortcuts such as "In stock under AED 100". All filters run as database queries.
-- **Product details** with stock status, materials, maker name and related products.
+- **Product details** with stock status, materials, the home business that made it and related products.
+- **Home businesses**: a page that lists every home business (maker) and a page for each one with its products, prices and ratings, built from the product data in Supabase.
 - **Registration and login** with Supabase Auth.
 - **Shopping cart** saved in `localStorage`, with prices and stock re-checked against the database.
 - **Checkout**: the order is saved in `orders` and the products in `order_items`; the database sets the real prices, checks and reduces stock and calculates totals (5% VAT included, AED 15 delivery, free from AED 200).
 - **Order confirmation** page and **My account** page (order history, cancel a pending order, edit saved details).
 - **Reviews and ratings** (Project 3 additional feature): only verified buyers can review, one review per product, and customers can edit or delete their own review.
 - **Analytics dashboard** for administrators: total sales, orders, average order value, customers, ratings, revenue by category, revenue over the last 14 days, orders by status, best sellers, top rated and low-stock products with a restock form.
-- **Responsive design** for mobile, tablet and desktop.
+- **Arabic and English**: one click switches the language and the page direction (RTL / LTR). Products, categories and makers are stored in both languages in the database.
+- **Real product photos** (free Unsplash licence) and the Baytna visual identity (palm green, warm ivory and clay; Noto Kufi Arabic, Noto Sans Arabic and Noto Sans).
+- **Responsive design** for mobile, tablet and desktop (checked at 360, 768 and 1440 px), visible keyboard focus and 44 px touch targets.
 
 ## Technologies
 
 | Technology | Used for |
 |---|---|
 | HTML5 | Page structure and forms |
-| CSS3 | Layout and responsive design (`css/style.css`) |
+| CSS3 | Layout, right-to-left and left-to-right support with logical properties, responsive design (`css/style.css`) |
+| Google Fonts | Noto Kufi Arabic (Arabic headings), Noto Sans Arabic (Arabic text) and Noto Sans (English) |
 | JavaScript | Application logic (`js/`) |
 | Supabase (PostgreSQL) | Database, views, triggers and functions |
 | Supabase Auth | Registration and login |
@@ -55,6 +61,8 @@ handmade-marketplace/
 ├── index.html               Home: categories and featured products
 ├── products.html            Shop: search, filters, sorting, smart search
 ├── product-detail.html      Product details, reviews and ratings
+├── projects.html            Home businesses list
+├── project.html             One home business and its products
 ├── about.html               About, delivery, payment and privacy
 ├── login.html / register.html
 ├── cart.html                Shopping cart
@@ -65,13 +73,16 @@ handmade-marketplace/
 ├── css/style.css
 ├── js/
 │   ├── config.js            Supabase URL and publishable key
+│   ├── i18n.js              Arabic / English switch (tr, loc, applyLanguage)
 │   ├── app.js               Supabase client, header, footer, helpers
 │   ├── auth.js              Register and log in
 │   ├── cart.js              Cart (localStorage) and cart page
 │   ├── checkout.js          Saves orders and order items
 │   ├── home.js / products.js / product-detail.js
+│   ├── projects.js / project.js
 │   ├── account.js / confirmation.js / dashboard.js
-├── images/                  Logo, category illustrations and icons (made for this project)
+├── images/brand/            Baytna logo kit (primary, reversed, mono, icon) and house pattern
+├── images/categories/       Category illustrations
 ├── database/database.sql    Tables, RLS policies, triggers, functions and sample data
 ├── docs/erd.svg / .png / .pdf  Entity relationship diagram
 └── README.md
@@ -79,14 +90,14 @@ handmade-marketplace/
 
 ## Database structure
 
-![Entity relationship diagram of the Hirfa database](docs/erd.svg)
+![Entity relationship diagram of the Baytna database](docs/erd.svg)
 
 The ERD is also available as [PNG](docs/erd.png) and [PDF](docs/erd.pdf).
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `category` | Product categories | `category_id` PK, `name`, `slug` |
-| `product` | Handmade products | `product_id` PK, `category_id` FK → category, `price`, `stock`, `artisan` |
+| `category` | Product categories | `category_id` PK, `name`, `name_ar`, `slug` |
+| `product` | Handmade products | `product_id` PK, `category_id` FK → category, `name`, `name_ar`, `price`, `stock`, `artisan`, `artisan_ar`, `image_url` |
 | `customers` | Customer profiles (1-to-1 with Supabase Auth users) | `customer_id` PK/FK → auth.users, `full_name`, `email`, `is_admin` |
 | `orders` | Orders | `order_id` PK, `customer_id` FK → customers, `status`, shipping details, `subtotal`, `vat`, `delivery_fee`, `total` |
 | `order_items` | Products in each order | `order_item_id` PK, `order_id` FK → orders, `product_id` FK → product, `quantity`, `unit_price` |
@@ -94,13 +105,15 @@ The ERD is also available as [PNG](docs/erd.png) and [PDF](docs/erd.pdf).
 
 Relationships: a category has many products; a customer has many orders and reviews; an order has many order items; a product appears in many order items and has many reviews.
 
-The view `product_catalog` joins products with their category and average rating and is used by the shop and the smart search. The function `get_dashboard_stats()` returns the dashboard figures to administrators only.
+The view `product_catalog` joins products with their category and average rating and is used by the shop, the smart search and the home business pages (each distinct `artisan` is one home business). The function `get_dashboard_stats()` returns the dashboard figures to administrators only.
+
+Text that customers read is stored twice: in English (`name`, `description`, `artisan`, `materials`) and in Arabic (`name_ar`, `description_ar`, `artisan_ar`, `materials_ar`; `name_ar` and `description_ar` in `category`). The website reads the column that matches the chosen language, and the smart search looks in both.
 
 ## REST API operations
 
 | Operation | Table | Where |
 |---|---|---|
-| SELECT | `product_catalog`, `category` | Home, shop, product page (`home.js`, `products.js`, `product-detail.js`) |
+| SELECT | `product_catalog`, `category` | Home, shop, product page, home businesses (`home.js`, `products.js`, `product-detail.js`, `projects.js`, `project.js`) |
 | SELECT | `orders` + `order_items` | My account, order confirmation |
 | INSERT | `orders`, `order_items` | Checkout (`checkout.js`) |
 | INSERT | `reviews` | Product page – write a review |
@@ -152,5 +165,6 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 
 ## Notes
 
-- Product pictures are simple illustrations drawn for this project. Real product photos can replace them by changing `image_url` in the `product` table.
+- Product photos are from [Unsplash](https://unsplash.com) and are free to use under the [Unsplash License](https://unsplash.com/license). They are loaded from `image_url` in the `product` table, so a maker can replace them with photos of their own products.
+- The interface text is written in the HTML in Arabic, with the English text in `data-en` attributes; text built in JavaScript uses `tr("عربي", "English")`, and database text uses `loc(row, "name")`, which picks `name_ar` or `name`.
 - No real payments are processed. Customers pay by cash or card on delivery, and card numbers are never collected.

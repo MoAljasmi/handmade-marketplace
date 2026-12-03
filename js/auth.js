@@ -16,13 +16,13 @@ function setBusy(form, busy, label) {
 
 /* ---------- Register ---------- */
 function validateRegistration(values) {
-    if (values.fullName.length < 3) return "Please enter your full name.";
-    if (!/^\S+@\S+\.\S+$/.test(values.email)) return "Please enter a valid e-mail address.";
-    if (values.phone && !/^\+?[0-9\s-]{8,15}$/.test(values.phone)) return "Please enter a valid phone number, for example 050 123 4567.";
-    if (values.password.length < 8) return "Password must be at least 8 characters.";
-    if (!/[A-Za-z]/.test(values.password) || !/[0-9]/.test(values.password)) return "Password must contain letters and numbers.";
-    if (values.password !== values.confirm) return "Passwords do not match.";
-    if (!values.terms) return "Please accept the privacy policy to continue.";
+    if (values.fullName.length < 3) return tr("اكتب اسمك الكامل.", "Enter your full name.");
+    if (!/^\S+@\S+\.\S+$/.test(values.email)) return tr("اكتب بريدًا إلكترونيًا صحيحًا.", "Enter a valid e-mail address.");
+    if (values.phone && !/^\+?[0-9\s-]{8,15}$/.test(values.phone)) return tr("اكتب رقم جوال صحيحًا، مثل 050 123 4567.", "Enter a valid mobile number, such as 050 123 4567.");
+    if (values.password.length < 8) return tr("يجب أن تكون كلمة المرور 8 أحرف على الأقل.", "The password must be at least 8 characters.");
+    if (!/[A-Za-z]/.test(values.password) || !/[0-9]/.test(values.password)) return tr("يجب أن تحتوي كلمة المرور على حروف وأرقام.", "The password must contain letters and numbers.");
+    if (values.password !== values.confirm) return tr("كلمتا المرور غير متطابقتين.", "The passwords do not match.");
+    if (!values.terms) return tr("وافق على سياسة الخصوصية للمتابعة.", "Agree to the privacy policy to continue.");
     return "";
 }
 
@@ -45,11 +45,11 @@ async function handleRegister(event) {
         return;
     }
     if (!supabaseClient) {
-        showMessage(message, "The database is not connected yet (see js/config.js).", "error");
+        showMessage(message, tr("قاعدة البيانات غير متصلة بعد (راجع js/config.js).", "The database is not connected yet (see js/config.js)."), "error");
         return;
     }
 
-    setBusy(form, true, "Creating account...");
+    setBusy(form, true, tr("جارٍ إنشاء الحساب...", "Creating your account..."));
     const loginPage = new URL("login.html", window.location.href).href;
     const { data, error } = await supabaseClient.auth.signUp({
         email: values.email,
@@ -59,7 +59,7 @@ async function handleRegister(event) {
             emailRedirectTo: loginPage
         }
     });
-    setBusy(form, false, "Create account");
+    setBusy(form, false, tr("إنشاء الحساب", "Create account"));
 
     if (error) {
         showMessage(message, friendlyError(error), "error");
@@ -71,7 +71,7 @@ async function handleRegister(event) {
         window.location.href = redirectTarget;
     } else {
         form.reset();
-        showMessage(message, "Account created. Please check your e-mail and click the confirmation link, then log in.", "success");
+        showMessage(message, tr("أُنشئ حسابك. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.", "Your account was created. Open your e-mail, click the confirmation link, then log in."), "success");
     }
 }
 
@@ -84,22 +84,22 @@ async function handleLogin(event) {
     const password = form.password.value;
 
     if (!email || !password) {
-        showMessage(message, "Please enter your e-mail and password.", "error");
+        showMessage(message, tr("اكتب بريدك الإلكتروني وكلمة المرور.", "Enter your e-mail and password."), "error");
         return;
     }
     if (!supabaseClient) {
-        showMessage(message, "The database is not connected yet (see js/config.js).", "error");
+        showMessage(message, tr("قاعدة البيانات غير متصلة بعد (راجع js/config.js).", "The database is not connected yet (see js/config.js)."), "error");
         return;
     }
 
-    setBusy(form, true, "Logging in...");
+    setBusy(form, true, tr("جارٍ تسجيل الدخول...", "Logging in..."));
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    setBusy(form, false, "Log in");
+    setBusy(form, false, tr("تسجيل الدخول", "Log in"));
 
     if (error) {
         const text = error.message === "Email not confirmed"
-            ? "Please confirm your e-mail first (check your inbox)."
-            : "Incorrect e-mail or password.";
+            ? tr("أكّد بريدك الإلكتروني أولًا (راجع صندوق الوارد).", "Confirm your e-mail first (check your inbox).")
+            : tr("البريد الإلكتروني أو كلمة المرور غير صحيحة.", "The e-mail or password is incorrect.");
         showMessage(message, text, "error");
         return;
     }
@@ -112,7 +112,7 @@ $all("[data-toggle-password]").forEach(button => {
         const input = document.getElementById(button.dataset.togglePassword);
         const show = input.type === "password";
         input.type = show ? "text" : "password";
-        button.textContent = show ? "Hide" : "Show";
+        button.textContent = show ? tr("إخفاء", "Hide") : tr("إظهار", "Show");
         button.setAttribute("aria-pressed", String(show));
     });
 });
@@ -128,7 +128,7 @@ async function initAuthPage() {
     if (page === "login") {
         $("#login-form").addEventListener("submit", handleLogin);
         if (getParam("redirect")) {
-            showMessage($("#form-message"), "Please log in to continue.", "info");
+            showMessage($("#form-message"), tr("سجّل الدخول للمتابعة.", "Log in to continue."), "info");
         }
         const registerLink = $("#register-link");
         if (registerLink && getParam("redirect")) {

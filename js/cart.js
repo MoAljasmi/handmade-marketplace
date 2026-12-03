@@ -5,7 +5,7 @@
  *   - cart.html page: shows the items and checks prices/stock in Supabase
  */
 
-const CART_KEY = "hirfa_cart_v1";
+const CART_KEY = "baytna_cart_v1";
 
 const Cart = {
     items() {
@@ -21,7 +21,7 @@ const Cart = {
         try {
             localStorage.setItem(CART_KEY, JSON.stringify(items));
         } catch {
-            showToast("Your browser blocked saving the cart.", "error");
+            showToast(tr("منع متصفحك حفظ السلة.", "Your browser blocked saving the cart."), "error");
         }
         updateCartCount();
     },
@@ -45,6 +45,7 @@ const Cart = {
             items.push({
                 product_id: id,
                 name: product.name,
+                name_ar: product.name_ar,
                 price: Number(product.price),
                 image_url: product.image_url,
                 stock: Number(product.stock),
@@ -93,13 +94,13 @@ function totalsHtml(totals) {
     const remaining = STORE.freeDeliveryFrom - totals.subtotal;
     return `
     <dl class="totals">
-        <div><dt>Subtotal</dt><dd>${formatMoney(totals.subtotal)}</dd></div>
-        <div><dt>Delivery</dt><dd>${totals.delivery === 0 ? "Free" : formatMoney(totals.delivery)}</dd></div>
-        <div class="totals__total"><dt>Total</dt><dd>${formatMoney(totals.total)}</dd></div>
-        <div class="totals__note"><dt>Includes VAT (5%)</dt><dd>${formatMoney(totals.vat)}</dd></div>
+        <div><dt>${tr("المجموع الفرعي", "Subtotal")}</dt><dd>${formatMoney(totals.subtotal)}</dd></div>
+        <div><dt>${tr("التوصيل", "Delivery")}</dt><dd>${totals.delivery === 0 ? tr("مجاني", "Free") : formatMoney(totals.delivery)}</dd></div>
+        <div class="totals__total"><dt>${tr("الإجمالي", "Total")}</dt><dd>${formatMoney(totals.total)}</dd></div>
+        <div class="totals__note"><dt>${tr("يشمل ضريبة القيمة المضافة (5%)", "Includes VAT (5%)")}</dt><dd>${formatMoney(totals.vat)}</dd></div>
     </dl>
     ${totals.subtotal > 0 && remaining > 0
-        ? `<p class="hint">Add ${formatMoney(remaining)} more for free delivery.</p>`
+        ? `<p class="hint">${tr(`أضف منتجات بقيمة ${formatMoney(remaining)} واحصل على توصيل مجاني.`, `Add ${formatMoney(remaining)} more to get free delivery.`)}</p>`
         : ""}`;
 }
 
@@ -118,10 +119,11 @@ document.addEventListener("click", event => {
     const product = productCache.get(Number(button.dataset.addToCart));
     if (!product) return;
     const added = Cart.add(product, 1);
+    const name = loc(product, "name");
     if (added > 0) {
-        showToast(`${product.name} added to your cart`);
+        showToast(tr(`أُضيف «${name}» إلى السلة`, `"${name}" was added to your cart`));
     } else {
-        showToast(`No more stock available for ${product.name}`, "error");
+        showToast(tr(`لا توجد كمية إضافية متوفرة من «${name}»`, `No more stock of "${name}" is available`), "error");
     }
 });
 
@@ -133,7 +135,7 @@ async function refreshCartFromDatabase() {
     // SELECT: get the latest price and stock of the products in the cart
     const { data, error } = await supabaseClient
         .from("product")
-        .select("product_id, name, price, stock, image_url")
+        .select("product_id, name, name_ar, price, stock, image_url")
         .in("product_id", items.map(i => i.product_id));
 
     if (error) return;
@@ -146,6 +148,7 @@ async function refreshCartFromDatabase() {
         updated.push({
             ...item,
             name: product.name,
+            name_ar: product.name_ar,
             price: Number(product.price),
             stock: product.stock,
             image_url: product.image_url,
@@ -163,10 +166,10 @@ function renderCartPage() {
     if (items.length === 0) {
         list.innerHTML = `
         <div class="empty-state">
-            <img src="images/categories/gifts.svg" alt="" width="140">
-            <h2>Your cart is empty</h2>
-            <p>Find something made by hand for you or someone you love.</p>
-            <a href="products.html" class="btn">Browse products</a>
+            <img class="empty-icon" src="${BRAND.icon}" alt="">
+            <h2>${tr("سلتك فارغة", "Your cart is empty")}</h2>
+            <p>${tr("تسوّق من مشاريع منزلية واختر شيئًا لك أو لمن تحب.", "Shop from home businesses and pick something for you or someone you love.")}</p>
+            <a href="products.html" class="btn">${tr("اكتشف المنتجات", "Discover products")}</a>
         </div>`;
         summary.hidden = true;
         return;
@@ -174,24 +177,30 @@ function renderCartPage() {
 
     list.innerHTML = items.map(item => {
         const soldOut = item.stock <= 0;
+        const name = loc(item, "name");
+        // "+" sits on the reading-start side in Arabic, "-" first in English
+        const qtyButtons = [
+            `<button type="button" data-qty="1" aria-label="${tr("زيادة الكمية", "Increase quantity")}" ${item.quantity >= Math.min(item.stock, STORE.maxQuantity) ? "disabled" : ""}>+</button>`,
+            `<span>${item.quantity}</span>`,
+            `<button type="button" data-qty="-1" aria-label="${tr("إنقاص الكمية", "Decrease quantity")}" ${item.quantity <= 1 ? "disabled" : ""}>&minus;</button>`
+        ];
+        if (IS_EN) qtyButtons.reverse();
         return `
         <article class="cart-item" data-id="${item.product_id}">
             <a href="product-detail.html?id=${item.product_id}" class="cart-item__media" style="background:${tintFor(item.product_id)}">
                 <img src="${escapeHtml(productImage(item))}" alt="">
             </a>
             <div class="cart-item__info">
-                <h3><a href="product-detail.html?id=${item.product_id}">${escapeHtml(item.name)}</a></h3>
-                <p class="muted">${formatMoney(item.price)} each</p>
-                ${soldOut ? '<p class="text-danger">Sold out. Please remove this item.</p>'
-                          : item.stock <= 5 ? `<p class="text-warn">Only ${item.stock} left</p>` : ""}
+                <h3><a href="product-detail.html?id=${item.product_id}">${dbText(name)}</a></h3>
+                <p class="muted">${formatMoney(item.price)} ${tr("للقطعة", "each")}</p>
+                ${soldOut ? `<p class="text-danger">${tr("نفدت الكمية. احذف هذا المنتج من السلة.", "Sold out. Remove this product from your cart.")}</p>`
+                          : item.stock <= 5 ? `<p class="text-warn">${tr(`بقي ${item.stock} فقط`, `Only ${item.stock} left`)}</p>` : ""}
             </div>
-            <div class="qty" role="group" aria-label="Quantity for ${escapeHtml(item.name)}">
-                <button type="button" data-qty="-1" aria-label="Decrease quantity" ${item.quantity <= 1 ? "disabled" : ""}>&minus;</button>
-                <span>${item.quantity}</span>
-                <button type="button" data-qty="1" aria-label="Increase quantity" ${item.quantity >= Math.min(item.stock, STORE.maxQuantity) ? "disabled" : ""}>+</button>
+            <div class="qty" role="group" aria-label="${escapeHtml(tr(`كمية ${name}`, `Quantity of ${name}`))}">
+                ${qtyButtons.join("")}
             </div>
             <p class="cart-item__total">${formatMoney(item.price * item.quantity)}</p>
-            <button type="button" class="link-button" data-remove aria-label="Remove ${escapeHtml(item.name)}">Remove</button>
+            <button type="button" class="link-button" data-remove aria-label="${escapeHtml(tr(`احذف ${name}`, `Remove ${name}`))}">${tr("حذف", "Remove")}</button>
         </article>`;
     }).join("");
 
@@ -221,14 +230,14 @@ async function initCartPage() {
         if (event.target.closest("[data-remove]")) {
             Cart.remove(id);
             renderCartPage();
-            showToast("Item removed");
+            showToast(tr("حُذف المنتج من السلة", "Removed from your cart"));
         }
     });
 
     $("#checkout-btn").addEventListener("click", event => {
         if (event.currentTarget.classList.contains("is-disabled")) {
             event.preventDefault();
-            showToast("Remove sold-out items before checkout.", "error");
+            showToast(tr("احذف المنتجات التي نفدت قبل إتمام الطلب.", "Remove sold-out products before checkout."), "error");
         }
     });
 }

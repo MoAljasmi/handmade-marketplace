@@ -1,85 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hirfa | Handmade Products Marketplace</title>
-    <meta name="description" content="Hirfa is an online marketplace for handmade jewelry, decorations, candles, accessories and gifts made by artisans in the UAE.">
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="Baytna | From their homes to yours">بيتنا | من بيوتهم إلى بيتك</title>
+    <meta name="description" content="بيتنا منصة تعرض منتجات المشاريع المنزلية في الإمارات في مكان واحد: إكسسوارات، ديكور، شموع وهدايا مصنوعة في البيوت." data-en-content="Baytna brings products from home businesses in the UAE together in one place: accessories, decorations, candles and gifts made at home.">
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="home">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main">
         <section class="hero">
             <div class="container hero__inner">
                 <div class="hero__text">
-                    <p class="eyebrow">Made by hand in the UAE</p>
-                    <h1>Gifts and home pieces with a maker&rsquo;s touch</h1>
-                    <p class="lead">Discover jewelry, pottery, candles and accessories crafted by local artisans. Every piece is one of a kind.</p>
+                    <p class="eyebrow" data-en="Shop from home businesses">تسوّق من مشاريع منزلية</p>
+                    <h1 data-en="From their homes to yours">من بيوتهم إلى بيتك</h1>
+                    <p class="lead" data-en="Discover products from home businesses in one place. Pieces handmade in homes across the UAE, delivered to your door.">اكتشف منتجات المشاريع المنزلية في مكان واحد. قطع مصنوعة يدويًا في بيوت الإمارات، تصلك إلى باب بيتك.</p>
 
-                    <form id="hero-search" class="hero-search" role="search">
-                        <label for="hero-q" class="sr-only">Search handmade products</label>
-                        <input type="search" id="hero-q" placeholder="Try &ldquo;silver ring&rdquo; or &ldquo;oud candle&rdquo;" autocomplete="off">
-                        <button type="submit" class="btn">Search</button>
-                    </form>
+                    <div class="hero__actions">
+                        <a href="products.html" class="btn btn--large" data-en="Discover products">اكتشف المنتجات</a>
+                        <a href="projects.html" class="btn btn--ghost btn--large" data-en="Meet the businesses">تعرّف على المشاريع</a>
+                    </div>
 
-                    <ul class="hero__stats">
-                        <li><strong>100%</strong> handmade</li>
-                        <li><strong>7</strong> emirates delivered</li>
-                        <li><strong>Verified</strong> buyer reviews</li>
+                    <ul class="hero__points">
+                        <li data-en="Delivery to all seven emirates">توصيل لكل الإمارات السبع</li>
+                        <li data-en="Reviews from real buyers">تقييمات من مشترين حقيقيين</li>
+                        <li data-en="Pay on delivery">الدفع عند الاستلام</li>
                     </ul>
                 </div>
-                <div class="hero__art" aria-hidden="true">
-                    <div class="hero__tile hero__tile--a"><img src="images/categories/decorations.svg" alt=""></div>
-                    <div class="hero__tile hero__tile--b"><img src="images/categories/candles.svg" alt=""></div>
-                    <div class="hero__tile hero__tile--c"><img src="images/categories/jewelry.svg" alt=""></div>
+                <div class="hero__visual" aria-hidden="true">
+                    <div class="hero__tile"><img src="https://images.unsplash.com/photo-1677761640321-b80251be00ca?auto=format&amp;fit=crop&amp;w=800&amp;h=1000&amp;q=80" alt="" width="400" height="500"></div>
+                    <div class="hero__tile"><img src="https://images.unsplash.com/photo-1739769928048-8132c48aae2e?auto=format&amp;fit=crop&amp;w=800&amp;h=1000&amp;q=80" alt="" width="400" height="500"></div>
+                    <div class="hero__seal"><img src="images/brand/Baytna-Icon-Reversed.svg" alt="" width="32" height="32"><span data-en="Made at home">صُنع في البيت</span></div>
                 </div>
             </div>
         </section>
 
-        <section class="section">
+        <section class="section section--tinted" aria-labelledby="categories-title">
             <div class="container">
                 <div class="section__head">
-                    <h2>Shop by category</h2>
-                    <a href="products.html" class="text-link">View all products &rarr;</a>
+                    <div>
+                        <h2 id="categories-title" data-en="Categories">الأقسام</h2>
+                        <p class="muted" data-en="Choose a category and browse its products.">اختر القسم وتصفّح منتجات المشاريع فيه.</p>
+                    </div>
+                    <a href="products.html" class="text-link" data-en="All products">كل المنتجات</a>
                 </div>
-                <div id="category-grid" class="category-grid"></div>
+                <div id="category-grid" class="category-grid" aria-busy="true"></div>
             </div>
         </section>
 
-        <section class="section section--tinted">
+        <section class="section" aria-labelledby="featured-title">
             <div class="container">
                 <div class="section__head">
-                    <h2>Featured pieces</h2>
-                    <a href="products.html?sort=rating" class="text-link">Top rated &rarr;</a>
+                    <div>
+                        <h2 id="featured-title" data-en="Picked by Baytna">مختارات من بيتنا</h2>
+                        <p class="muted" data-en="Featured products from different home businesses.">منتجات مميزة من مشاريع منزلية مختلفة.</p>
+                    </div>
+                    <a href="products.html?sort=rating" class="text-link" data-en="Top rated">الأعلى تقييمًا</a>
                 </div>
-                <div id="featured-grid" class="product-grid"></div>
+                <div id="featured-grid" class="product-grid product-grid--featured"></div>
+            </div>
+        </section>
+
+        <section class="section section--tinted" aria-labelledby="projects-title">
+            <div class="container">
+                <div class="section__head">
+                    <div>
+                        <h2 id="projects-title" data-en="Home businesses">المشاريع المنزلية</h2>
+                        <p class="muted" data-en="Meet the makers and order their products directly.">تعرّف على أصحاب المشاريع واطلب من منتجاتهم مباشرة.</p>
+                    </div>
+                    <a href="projects.html" class="text-link" data-en="All businesses">كل المشاريع</a>
+                </div>
+                <div id="project-grid" class="project-grid"></div>
             </div>
         </section>
 
         <section class="section">
             <div class="container features">
                 <article class="feature">
-                    <img src="images/icons/hand.svg" alt="" width="48" height="48">
-                    <h3>Real local makers</h3>
-                    <p>Every product is made in small batches by artisans we know by name.</p>
+                    <div class="feature__icon"><img src="images/brand/Baytna-Icon.svg" alt="" width="34" height="34"></div>
+                    <h3 data-en="Businesses from home">مشاريع من البيوت</h3>
+                    <p data-en="Every product shows the home business that made it, so you know where each piece comes from.">كل منتج يظهر مع اسم المشروع المنزلي الذي صنعه، لتعرف من أين تأتيك القطعة.</p>
                 </article>
                 <article class="feature">
-                    <img src="images/icons/star.svg" alt="" width="48" height="48">
-                    <h3>Honest reviews</h3>
-                    <p>Only customers who bought an item can rate it, so every review is real.</p>
+                    <div class="feature__icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7Z"/></svg></div>
+                    <h3 data-en="Trusted reviews">تقييمات موثوقة</h3>
+                    <p data-en="Only buyers can review a product, so every review you read is real.">لا يقيّم المنتج إلا من اشتراه، لذلك كل تقييم تقرؤه حقيقي.</p>
                 </article>
                 <article class="feature">
-                    <img src="images/icons/truck.svg" alt="" width="48" height="48">
-                    <h3>Delivery across the UAE</h3>
-                    <p>2 to 4 working days to all seven emirates, free from AED 200.</p>
+                    <div class="feature__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></div>
+                    <h3 data-en="Delivery across the UAE">توصيل لكل الإمارات</h3>
+                    <p data-en="Two to four working days, with free delivery on orders from AED 200.">من يومين إلى أربعة أيام عمل، والتوصيل مجاني للطلبات من 200 درهم.</p>
                 </article>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top:0">
+            <div class="container">
+                <div class="cta-band">
+                    <div>
+                        <h2 data-en="Have a Baytna account?">عندك حساب في بيتنا؟</h2>
+                        <p data-en="Sign up to follow your orders, save your address and review what you bought.">سجّل لتتابع طلباتك، وتحفظ عنوانك، وتقيّم المنتجات التي اشتريتها.</p>
+                    </div>
+                    <a href="register.html" class="btn btn--large" data-en="Create your account">أنشئ حسابك</a>
+                </div>
             </div>
         </section>
     </main>

@@ -1,61 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account | Hirfa</title>
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title data-en="My account | Baytna">حسابي | بيتنا</title>
+    <meta name="theme-color" content="#173D33">
+    <link rel="icon" href="images/brand/Baytna-Icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="images/brand/Baytna-Icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body data-page="account">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
-        <div class="page-head">
-            <h1>Hello, <span id="welcome-name">there</span></h1>
-            <p class="muted">Your orders and saved delivery details.</p>
+        <div class="page-head page-head--row">
+            <div>
+                <h1 data-en-html="Hi, &lt;span id=&quot;welcome-name&quot;&gt;there&lt;/span&gt;">أهلًا، <span id="welcome-name">بك</span></h1>
+                <p class="muted" data-en="Your orders and saved delivery details.">طلباتك وبيانات التوصيل المحفوظة.</p>
+            </div>
+            <button type="button" id="logout" class="btn btn--ghost" data-en="Log out">تسجيل الخروج</button>
         </div>
 
         <div class="account-layout">
             <section id="orders" aria-labelledby="orders-title">
-                <h2 id="orders-title">My orders</h2>
+                <h2 id="orders-title" data-en="My orders">طلباتي</h2>
                 <div id="order-list" class="order-list" aria-live="polite">
-                    <p class="muted">Loading orders...</p>
+                    <p class="muted" data-en="Loading orders...">جارٍ تحميل الطلبات...</p>
                 </div>
             </section>
 
             <aside aria-labelledby="profile-title">
                 <form id="profile-form" class="card form" novalidate>
-                    <h2 id="profile-title">My details</h2>
+                    <h2 id="profile-title" data-en="My details">بياناتي</h2>
                     <div class="field">
-                        <label for="fullName">Full name</label>
+                        <label for="fullName" data-en="Full name">الاسم الكامل</label>
                         <input type="text" id="fullName" name="fullName" autocomplete="name" required maxlength="100">
                     </div>
                     <div class="field">
-                        <label for="email">E-mail</label>
+                        <label for="email" data-en="E-mail">البريد الإلكتروني</label>
                         <input type="email" id="email" name="email" readonly aria-describedby="email-hint">
-                        <p id="email-hint" class="hint">Your e-mail is used to log in and cannot be changed here.</p>
+                        <p id="email-hint" class="hint" data-en="You log in with this e-mail, so it cannot be changed here.">تستخدم بريدك لتسجيل الدخول، ولا يمكن تغييره من هنا.</p>
                     </div>
                     <div class="field">
-                        <label for="phone">Mobile number</label>
+                        <label for="phone" data-en="Mobile number">رقم الجوال</label>
                         <input type="tel" id="phone" name="phone" autocomplete="tel">
                     </div>
                     <div class="field">
-                        <label for="city">Emirate</label>
+                        <label for="city" data-en="Emirate">الإمارة</label>
                         <select id="city" name="city">
-                            <option value="">Not set</option>
+                            <option value="" data-en="Not set">غير محددة</option>
                         </select>
                     </div>
                     <div class="field">
-                        <label for="address">Address</label>
+                        <label for="address" data-en="Address">العنوان</label>
                         <textarea id="address" name="address" rows="3" maxlength="300" autocomplete="street-address"></textarea>
                     </div>
                     <div id="profile-message" class="alert" hidden></div>
-                    <button type="submit" class="btn btn--block">Save details</button>
+                    <button type="submit" class="btn btn--block" data-en="Save details">حفظ البيانات</button>
                 </form>
             </aside>
         </div>

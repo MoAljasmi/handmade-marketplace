@@ -14,14 +14,14 @@ function renderOrderSummary() {
     $("#summary-items").innerHTML = items.map(item => `
         <li>
             <span class="summary-thumb" style="background:${tintFor(item.product_id)}"><img src="${escapeHtml(productImage(item))}" alt=""></span>
-            <span class="summary-name">${escapeHtml(item.name)} <span class="muted">&times; ${item.quantity}</span></span>
+            <span class="summary-name">${dbText(loc(item, "name"))} <span class="muted">&times; ${item.quantity}</span></span>
             <span>${formatMoney(item.price * item.quantity)}</span>
         </li>`).join("");
     $("#summary-totals").innerHTML = totalsHtml(calculateTotals(Cart.subtotal()));
 }
 
 function fillEmirates(select) {
-    select.insertAdjacentHTML("beforeend", EMIRATES.map(e => `<option value="${e}">${e}</option>`).join(""));
+    select.insertAdjacentHTML("beforeend", emirateOptionsHtml());
 }
 
 async function prefillFromProfile(form) {
@@ -39,11 +39,11 @@ async function prefillFromProfile(form) {
 }
 
 function validateCheckout(values) {
-    if (values.name.length < 3) return "Please enter the receiver's full name.";
-    if (!/^\+?[0-9\s-]{8,15}$/.test(values.phone)) return "Please enter a valid phone number, for example 050 123 4567.";
-    if (!EMIRATES.includes(values.city)) return "Please choose an emirate.";
-    if (values.address.length < 10) return "Please enter a full delivery address (area, street, building).";
-    if (!["cash_on_delivery", "card_on_delivery"].includes(values.payment)) return "Please choose a payment method.";
+    if (values.name.length < 3) return tr("اكتب الاسم الكامل للمستلم.", "Enter the receiver's full name.");
+    if (!/^\+?[0-9\s-]{8,15}$/.test(values.phone)) return tr("اكتب رقم جوال صحيحًا، مثل 050 123 4567.", "Enter a valid mobile number, such as 050 123 4567.");
+    if (!EMIRATES.includes(values.city)) return tr("اختر الإمارة.", "Choose the emirate.");
+    if (values.address.length < 10) return tr("اكتب عنوان التوصيل كاملًا (المنطقة، الشارع، المبنى).", "Enter the full delivery address (area, street, building).");
+    if (!["cash_on_delivery", "card_on_delivery"].includes(values.payment)) return tr("اختر طريقة الدفع.", "Choose a payment method.");
     return "";
 }
 
@@ -54,7 +54,7 @@ async function placeOrder(event) {
     const items = Cart.items();
 
     if (items.length === 0) {
-        showMessage(message, "Your cart is empty.", "error");
+        showMessage(message, tr("سلتك فارغة.", "Your cart is empty."), "error");
         return;
     }
 
@@ -75,7 +75,7 @@ async function placeOrder(event) {
 
     const button = $("#place-order");
     button.disabled = true;
-    button.textContent = "Placing order...";
+    button.textContent = tr("جارٍ تأكيد الطلب...", "Placing your order...");
     showMessage(message, "");
 
     try {
@@ -123,12 +123,12 @@ async function placeOrder(event) {
         showMessage(
             message,
             stockProblem
-                ? `${error.message}. Please go back to your cart and update the quantity.`
+                ? `${friendlyError(error)} ${tr("ارجع إلى السلة وعدّل الكمية.", "Go back to your cart and change the quantity.")}`
                 : friendlyError(error),
             "error"
         );
         button.disabled = false;
-        button.textContent = "Place order";
+        button.textContent = tr("تأكيد الطلب", "Place order");
     }
 }
 
@@ -139,9 +139,10 @@ async function initCheckout() {
     if (Cart.items().length === 0) {
         $("#checkout-layout").innerHTML = `
         <div class="empty-state empty-state--wide">
-            <h2>Your cart is empty</h2>
-            <p>Add some products before checking out.</p>
-            <a href="products.html" class="btn">Browse products</a>
+            <img class="empty-icon" src="${BRAND.icon}" alt="">
+            <h2>${tr("سلتك فارغة", "Your cart is empty")}</h2>
+            <p>${tr("أضف منتجات إلى السلة قبل إتمام الطلب.", "Add products to your cart before checkout.")}</p>
+            <a href="products.html" class="btn">${tr("اكتشف المنتجات", "Discover products")}</a>
         </div>`;
         return;
     }
