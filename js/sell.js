@@ -95,8 +95,8 @@ function businessFormHtml(business) {
         ${business ? "" : `
         <label class="checkbox">
             <input type="checkbox" name="terms" required>
-            <span>${tr("أتعهد بأن منتجاتي مصنوعة يدويًا في بيتي، وأوافق على <a href=\"#seller-terms\">شروط البيع في بيتنا</a>.",
-                       "I confirm that my products are handmade in my home, and I accept the <a href=\"#seller-terms\">conditions for selling on Baytna</a>.")}</span>
+            <span>${tr("أوافق على <a href=\"#seller-terms\">شروط البيع في بيتنا</a>.",
+                       "I accept the <a href=\"#seller-terms\">conditions for selling on Baytna</a>.")}</span>
         </label>`}
         <div id="business-message" class="alert" hidden></div>
         <button type="submit" class="btn btn--block">${submitLabel}</button>
