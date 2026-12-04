@@ -42,7 +42,7 @@ function validateCheckout(values) {
     if (values.name.length < 3) return tr("اكتب الاسم الكامل للمستلم.", "Enter the receiver's full name.");
     if (!/^\+?[0-9\s-]{8,15}$/.test(values.phone)) return tr("اكتب رقم جوال صحيحًا، مثل 050 123 4567.", "Enter a valid mobile number, such as 050 123 4567.");
     if (!EMIRATES.includes(values.city)) return tr("اختر الإمارة.", "Choose the emirate.");
-    if (values.address.length < 10) return tr("اكتب عنوان التوصيل كاملًا (المنطقة، الشارع، المبنى).", "Enter the full delivery address (area, street, building).");
+    if (!values.address) return tr("اكتب عنوان التوصيل.", "Enter the delivery address.");
     if (!["cash_on_delivery", "card_on_delivery"].includes(values.payment)) return tr("اختر طريقة الدفع.", "Choose a payment method.");
     return "";
 }
