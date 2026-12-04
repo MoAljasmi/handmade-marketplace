@@ -183,6 +183,9 @@ Screenshots of the main features are in [`docs/screenshots`](docs/screenshots). 
 | 27 | [GitHub Pages settings](docs/screenshots/27-github-pages-settings.png) | Deployed from `main` / root, HTTPS enforced |
 | 28 | [RLS policies](docs/screenshots/28-supabase-policies.png) | Row Level Security policies in Supabase |
 | 29 | [Table editor](docs/screenshots/29-supabase-table-editor.png) | The `product` table in Supabase |
+| 30 | [Analytics dashboard](docs/screenshots/30-dashboard-analytics.png) | Key figures, revenue by category, revenue over 14 days, orders by status, best sellers, top rated and low stock with a restock form |
+| 31 | [Order management](docs/screenshots/31-dashboard-orders.png) | All orders with their products grouped by home business (customer names, phones and addresses replaced with sample values) |
+| 32 | [Home business requests](docs/screenshots/32-dashboard-requests.png) | The approval list for new home businesses (empty when no request is waiting) |
 
 ## Setup instructions
 
