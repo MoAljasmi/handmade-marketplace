@@ -19,8 +19,7 @@ The website is bilingual: Arabic (right to left, the default) and English (left 
 | Mohamad Ahmad Altamimi | 202210797 |
 | Ahmed Burhan | 202220266 |
 | Omar Ashraf Salem | 202120085 |
-
-Section: 2B3B
+| Abdulrahman Bamadhaf | 202210848 |
 
 ## Main features
 
@@ -39,7 +38,7 @@ Section: 2B3B
 - **Reviews and ratings** (Project 3 additional feature): only verified buyers can review, one review per product, and customers can edit or delete their own review.
 - **Analytics dashboard** for administrators: total sales, orders, average order value, customers, home businesses, ratings, revenue by category, revenue over the last 14 days, orders by status, best sellers, top rated and low-stock products with a restock form. Administrators also approve or reject the home business requests here.
 - **Arabic and English**: one click switches the language and the page direction (RTL / LTR). Products, categories and makers are stored in both languages in the database.
-- **Real product photos** (free Unsplash licence) and the Baytna visual identity (palm green, warm ivory and clay; Noto Kufi Arabic, Noto Sans Arabic and Noto Sans).
+- **Real product photos** and the Baytna visual identity (palm green, warm ivory and clay; Noto Kufi Arabic, Noto Sans Arabic and Noto Sans).
 - **Responsive design** for mobile, tablet and desktop (checked at 360, 768 and 1440 px), visible keyboard focus and 44 px touch targets.
 
 ## Technologies
@@ -184,6 +183,6 @@ Repository **Settings → Pages → Build and deployment → Deploy from a branc
 
 ## Notes
 
-- The sample product photos are from [Unsplash](https://unsplash.com) and are free to use under the [Unsplash License](https://unsplash.com/license). Sellers upload photos of their own products, which are saved in Supabase Storage and linked through `image_url` in the `product` table.
+- Sellers upload photos of their own products, which are saved in Supabase Storage and linked through `image_url` in the `product` table.
 - The interface text is written in the HTML in Arabic, with the English text in `data-en` attributes; text built in JavaScript uses `tr("عربي", "English")`, and database text uses `loc(row, "name")`, which picks `name_ar` or `name`.
 - No real payments are processed. Customers pay by cash or card on delivery, and card numbers are never collected.

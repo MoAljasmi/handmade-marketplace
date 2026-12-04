@@ -861,8 +861,6 @@ create policy "Sellers can delete their own photos"
 
 -- ---------------------------------------------------------------------
 -- 9. Sample data (English and Arabic)
---    Product photos: Unsplash (https://unsplash.com), free to use under
---    the Unsplash License. The URL asks Unsplash for a 4:5 crop.
 -- ---------------------------------------------------------------------
 insert into public.category (name, name_ar, slug, description, description_ar, image_url) values
     ('Handmade Jewelry', 'مجوهرات يدوية', 'jewelry',

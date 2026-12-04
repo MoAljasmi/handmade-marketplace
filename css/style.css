@@ -2483,10 +2483,6 @@ th {
     unicode-bidi: isolate;
 }
 
-.photo-credit {
-    margin-block-start: 24px;
-    font-size: 0.875rem;
-}
 
 @media (min-width: 768px) {
     .steps {
