@@ -116,12 +116,14 @@ async function loadOrders() {
 }
 
 async function cancelOrder(button) {
-    if (button.dataset.confirm !== "yes") {
-        button.dataset.confirm = "yes";
-        button.textContent = tr("اضغط مرة أخرى للتأكيد", "Click again to confirm");
-        return;
-    }
     const orderId = Number(button.closest("[data-order]").dataset.order);
+    const confirmed = await confirmDialog({
+        title: tr(`إلغاء الطلب رقم #${orderId}؟`, `Cancel order #${orderId}?`),
+        text: tr("لا يمكن التراجع عن الإلغاء. يمكنك الطلب من جديد في أي وقت.",
+                 "A cancelled order can't be restored. You can order again at any time."),
+        confirmLabel: tr("إلغاء الطلب", "Cancel order")
+    });
+    if (!confirmed) return;
     button.disabled = true;
 
     // UPDATE: RLS only allows the owner to cancel a pending order

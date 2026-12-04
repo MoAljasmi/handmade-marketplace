@@ -193,15 +193,15 @@ async function reviewBusiness(event) {
     const button = event.target.closest("[data-review]");
     if (!button) return;
     const approve = button.dataset.approve === "true";
-    // Rejecting asks for a second click
-    if (!approve && !button.classList.contains("is-confirming")) {
-        button.classList.add("is-confirming");
-        button.textContent = tr("تأكيد الرفض", "Confirm reject");
-        setTimeout(() => {
-            button.classList.remove("is-confirming");
-            button.textContent = tr("رفض", "Reject");
-        }, 5000);
-        return;
+    if (!approve) {
+        const name = button.closest(".request-card").querySelector("h3").innerHTML;
+        const confirmed = await confirmDialog({
+            title: tr(`رفض طلب ${name}؟`, `Reject ${name}?`),
+            text: tr("يرى صاحب المشروع أن طلبه رُفض، ويستطيع تعديله وإرساله مرة أخرى.",
+                     "The owner sees that the request was rejected and can edit it and send it again."),
+            confirmLabel: tr("رفض الطلب", "Reject request")
+        });
+        if (!confirmed) return;
     }
     $all("button", button.parentElement).forEach(b => { b.disabled = true; });
 
@@ -220,45 +220,104 @@ async function reviewBusiness(event) {
     loadDashboard();
 }
 
-/* ---------- Orders ---------- */
-const OPEN_STATUSES = ["pending", "processing", "shipped"];
-const ORDER_FILTERS = [
-    { key: "open", names: ["تحتاج إجراء", "To do"], test: s => OPEN_STATUSES.includes(s) },
-    { key: "all", names: ["الكل", "All"], test: () => true },
-    ...["pending", "processing", "shipped", "delivered", "cancelled"].map(key => ({ key, test: s => s === key }))
-];
-// The next steps an administrator can take. The database checks the same rules.
-const ORDER_NEXT = {
-    pending: [["processing", ["بدء التجهيز", "Start processing"]], ["cancelled", ["إلغاء الطلب", "Cancel order"]]],
-    processing: [["shipped", ["تسجيل الشحن", "Mark as shipped"]], ["cancelled", ["إلغاء الطلب", "Cancel order"]]],
-    shipped: [["delivered", ["تسجيل التوصيل", "Mark as delivered"]]]
+/* ---------- Orders ----------
+   Each home business presses "Ready for pickup" on My products. Here an
+   administrator records the pickup from each business (one click). When
+   every product is picked up the database moves the order to "Out for
+   delivery", and the administrator marks it delivered. */
+const OPEN = ["pending", "processing"];
+const SHOP_STATES = {
+    waiting: ["بانتظار تجهيز المشروع", "Waiting for the business", "pending"],
+    team: ["بدون حساب بائع، يجهزه فريق بيتنا", "No seller account, prepared by Baytna", "muted"],
+    ready: ["جاهز للاستلام", "Ready for pickup", "processing"],
+    picked: ["تم الاستلام", "Picked up", "delivered"]
 };
 let adminOrders = [];
-let orderFilter = "open";
+let orderFilter = "todo";
+
+// The businesses in an order, each with its lines and where it stands
+function orderShops(order) {
+    const shops = new Map();
+    order.order_items.forEach(item => {
+        const product = item.product || {};
+        const business = product.businesses || {};
+        const id = business.business_id || product.business_id;
+        if (!shops.has(id)) shops.set(id, { id, business, items: [] });
+        shops.get(id).items.push(item);
+    });
+    return [...shops.values()].map(shop => {
+        let state = null;   // no pickup steps once an order is cancelled
+        if (order.status === "shipped" || order.status === "delivered") state = "picked";
+        else if (OPEN.includes(order.status)) {
+            if (shop.items.every(i => i.picked_up_at)) state = "picked";
+            else if (shop.items.every(i => i.ready_at)) state = "ready";
+            else state = shop.business.owner_id ? "waiting" : "team";
+        }
+        return { ...shop, state };
+    });
+}
+
+// Waiting on the administrator: a business to pick up from, or a delivery
+function needsAction(order) {
+    if (order.status === "shipped") return true;
+    return OPEN.includes(order.status) && orderShops(order).some(s => s.state === "ready" || s.state === "team");
+}
+
+const ORDER_FILTERS = [
+    { key: "todo", names: ["تحتاج إجراء", "To do"], test: needsAction },
+    { key: "all", names: ["الكل", "All"], test: () => true },
+    ...["pending", "processing", "shipped", "delivered", "cancelled"].map(key => ({ key, test: o => o.status === key }))
+];
 
 function orderFiltersHtml() {
     return ORDER_FILTERS.map(f => {
         const label = f.names ? tr(f.names[0], f.names[1]) : statusName(f.key);
-        const count = adminOrders.filter(o => f.test(o.status)).length;
+        const count = adminOrders.filter(f.test).length;
         return `<button type="button" class="chip" data-filter="${f.key}" aria-pressed="${f.key === orderFilter}">${label} <span class="chip__count">${count}</span></button>`;
     }).join("");
 }
 
-function adminOrderHtml(o) {
-    const items = o.order_items.map(item => {
+function orderShopHtml(shop) {
+    const name = shop.business.name ? dbText(loc(shop.business, "name")) : "";
+    const state = SHOP_STATES[shop.state];
+    const canPickUp = shop.state === "ready" || shop.state === "team";
+    const items = shop.items.map(item => {
         const p = item.product || {};
-        const shop = p.businesses ? loc(p.businesses, "name") : "";
         return `
-        <li>
-            <a href="product-detail.html?id=${p.product_id}">${dbText(loc(p, "name"))}</a>
-            ${shop ? `<small class="muted">${dbText(shop)}</small>` : ""}
-            <span class="muted">&times; ${item.quantity}</span>
-            <span>${formatMoney(item.unit_price * item.quantity)}</span>
-        </li>`;
+            <li>
+                <a href="product-detail.html?id=${p.product_id}">${dbText(loc(p, "name"))}</a>
+                <span class="muted">&times; ${item.quantity}</span>
+                <span>${formatMoney(item.unit_price * item.quantity)}</span>
+            </li>`;
     }).join("");
-    const actions = (ORDER_NEXT[o.status] || []).map(([next, names]) => `
-        <button type="button" class="btn btn--small${next === "cancelled" ? " btn--ghost btn--danger" : ""}" data-next-status="${next}">${tr(names[0], names[1])}</button>`).join("");
+    return `
+        <section class="order-shop">
+            <header class="order-shop__head">
+                <strong>${name}</strong>
+                ${state ? `<span class="badge badge--${state[2]}">${tr(state[0], state[1])}</span>` : ""}
+                ${canPickUp ? `<button type="button" class="btn btn--small" data-pickup="${shop.id}" data-shop="${escapeHtml(loc(shop.business, "name") || "")}">${tr("تم الاستلام", "Picked up")}</button>` : ""}
+            </header>
+            <ul class="order-card__items">${items}</ul>
+        </section>`;
+}
+
+function adminOrderHtml(o) {
+    const shops = orderShops(o);
     const phone = o.shipping_phone || "";
+    let progress = "";
+    if (OPEN.includes(o.status)) {
+        const ready = shops.filter(s => s.state === "ready" || s.state === "picked").length;
+        const picked = shops.filter(s => s.state === "picked").length;
+        progress = `<p class="order-card__progress">${tr(
+            `المشاريع في الطلب: ${shops.length} · جاهز ${ready} · تم الاستلام ${picked}`,
+            `Businesses in this order: ${shops.length} · ready ${ready} · picked up ${picked}`)}</p>`;
+    }
+    let actions = "";
+    if (o.status === "shipped") {
+        actions = `<button type="button" class="btn btn--small" data-deliver>${tr("تم التوصيل", "Delivered")}</button>`;
+    } else if (OPEN.includes(o.status)) {
+        actions = `<button type="button" class="btn btn--ghost btn--danger btn--small" data-cancel-order>${tr("إلغاء الطلب", "Cancel order")}</button>`;
+    }
     return `
     <article class="order-card" data-order="${o.order_id}" data-status="${escapeHtml(o.status)}">
         <header class="order-card__head">
@@ -273,10 +332,11 @@ function adminOrderHtml(o) {
             <p>${escapeHtml(emirateName(o.shipping_city))} &middot; ${dbText(o.shipping_address)}</p>
             ${o.notes ? `<p class="muted">${tr("ملاحظات:", "Notes:")} ${dbText(o.notes)}</p>` : ""}
         </div>
-        <ul class="order-card__items">${items}</ul>
+        ${progress}
+        <div class="order-shops">${shops.map(orderShopHtml).join("")}</div>
         <footer class="order-card__foot">
             <strong>${tr("الإجمالي", "Total")} ${formatMoney(o.total)}</strong>
-            ${actions ? `<div class="row-actions">${actions}</div>` : ""}
+            ${actions}
         </footer>
     </article>`;
 }
@@ -284,11 +344,12 @@ function adminOrderHtml(o) {
 function renderOrders() {
     $("#order-filters").innerHTML = orderFiltersHtml();
     const filter = ORDER_FILTERS.find(f => f.key === orderFilter);
-    const shown = adminOrders.filter(o => filter.test(o.status));
+    const shown = adminOrders.filter(filter.test);
     $("#admin-orders").innerHTML = shown.length
         ? shown.map(adminOrderHtml).join("")
-        : `<p class="muted">${orderFilter === "open"
-            ? tr("لا توجد طلبات تحتاج إجراء.", "No orders need action.")
+        : `<p class="muted">${orderFilter === "todo"
+            ? tr("لا توجد طلبات تحتاج إجراء الآن. الطلبات التي تنتظر تجهيز المشاريع تجدها في «الكل».",
+                 "No orders need action right now. Orders waiting for their businesses are under “All”.")
             : tr("لا توجد طلبات بهذه الحالة.", "No orders have this status.")}</p>`;
 }
 
@@ -297,7 +358,7 @@ async function loadOrders() {
     // (RLS: customers see only their own orders, administrators see every order)
     const { data, error } = await supabaseClient
         .from("orders")
-        .select("order_id, order_date, status, shipping_name, shipping_phone, shipping_city, shipping_address, payment_method, notes, total, order_items(quantity, unit_price, product(product_id, name, name_ar, businesses(name, name_ar)))")
+        .select("order_id, order_date, status, shipping_name, shipping_phone, shipping_city, shipping_address, payment_method, notes, total, order_items(quantity, unit_price, ready_at, picked_up_at, product(product_id, name, name_ar, business_id, businesses(business_id, name, name_ar, owner_id)))")
         .order("order_date", { ascending: false })
         .limit(100);
     if (error) {
@@ -316,40 +377,60 @@ function filterOrders(event) {
     $(`[data-filter="${orderFilter}"]`).focus();
 }
 
-async function changeOrderStatus(event) {
-    const button = event.target.closest("[data-next-status]");
-    if (!button) return;
-    const card = button.closest("[data-order]");
-    const id = Number(card.dataset.order);
-    const next = button.dataset.nextStatus;
-    // Cancelling asks for a second click
-    if (next === "cancelled" && !button.classList.contains("is-confirming")) {
-        button.classList.add("is-confirming");
-        button.textContent = tr("تأكيد الإلغاء", "Confirm cancel");
-        setTimeout(() => {
-            button.classList.remove("is-confirming");
-            button.textContent = tr("إلغاء الطلب", "Cancel order");
-        }, 5000);
+// After any change: show the result and reload (totals, charts and stock change too)
+function orderChanged(error, message) {
+    if (error) {
+        showToast(friendlyError(error), "error");
+        loadOrders();
         return;
     }
-    $all("button", card).forEach(b => { b.disabled = true; });
+    showToast(message);
+    loadDashboard();
+}
 
-    // UPDATE orders.status, only if the order still has the status shown on the page
+// RPC confirm_pickup: the database checks that the business marked its
+// products ready, and moves the order to "Out for delivery" after the last pickup
+async function pickUp(card, id, button) {
+    const { data: status, error } = await supabaseClient.rpc("confirm_pickup", {
+        p_order_id: id,
+        p_business_id: Number(button.dataset.pickup)
+    });
+    const shop = button.dataset.shop;
+    orderChanged(error, status === "shipped"
+        ? tr(`استُلمت كل منتجات الطلب #${id}، وهو الآن قيد التوصيل.`, `Everything in order #${id} is picked up. It is now out for delivery.`)
+        : tr(`سُجّل استلام منتجات ${shop} من الطلب #${id}.`, `Pickup from ${shop} recorded for order #${id}.`));
+}
+
+// UPDATE orders.status, only if the order still has the status shown on the page
+async function setOrderStatus(card, id, next) {
     const { data, error } = await supabaseClient
         .from("orders")
         .update({ status: next })
         .eq("order_id", id)
         .eq("status", card.dataset.status)
         .select("order_id");
+    orderChanged(error || (data.length ? null : { message: "Order status cannot change" }),
+                 tr(`الطلب #${id} أصبح: ${statusName(next)}`, `Order #${id} is now: ${statusName(next)}`));
+}
 
-    if (error || !data.length) {
-        showToast(error ? friendlyError(error)
-                        : tr("تغيّرت حالة هذا الطلب، أو ليست لديك صلاحية لتحديثه.", "This order has changed, or you are not allowed to update it."), "error");
-        loadOrders();
-        return;
+async function onOrderClick(event) {
+    const button = event.target.closest("[data-pickup], [data-deliver], [data-cancel-order]");
+    if (!button) return;
+    const card = button.closest("[data-order]");
+    const id = Number(card.dataset.order);
+
+    if ("cancelOrder" in button.dataset) {
+        const confirmed = await confirmDialog({
+            title: tr(`إلغاء الطلب رقم #${id}؟`, `Cancel order #${id}?`),
+            text: tr("ترجع المنتجات إلى المخزون، ولا يمكن التراجع عن الإلغاء.",
+                     "The products go back in stock. A cancelled order can't be restored."),
+            confirmLabel: tr("إلغاء الطلب", "Cancel order")
+        });
+        if (!confirmed) return;
     }
-    showToast(tr(`الطلب #${id} أصبح: ${statusName(next)}`, `Order #${id} is now: ${statusName(next)}`));
-    loadDashboard();   // the totals, charts and stock change too
+    $all("button", card).forEach(b => { b.disabled = true; });
+    if ("pickup" in button.dataset) await pickUp(card, id, button);
+    else await setOrderStatus(card, id, "deliver" in button.dataset ? "delivered" : "cancelled");
 }
 
 async function loadDashboard() {
@@ -364,8 +445,6 @@ async function loadDashboard() {
             <img class="empty-icon" src="${BRAND.icon}" alt="">
             <h2>${tr("للمشرفين فقط", "Administrators only")}</h2>
             <p>${tr("تعرض هذه الصفحة أرقام المبيعات، لذلك تظهر لحسابات المشرفين فقط.", "This page shows sales figures, so only administrator accounts can open it.")}</p>
-            <p class="hint">${tr("لجعل حسابك مشرفًا، شغّل هذا الأمر في محرر SQL في Supabase:", "To make your account an administrator, run this in the Supabase SQL Editor:")}<br>
-            <code>update customers set is_admin = true where email = 'your-email';</code></p>
         </div>`;
         return;
     }
@@ -384,7 +463,7 @@ async function initDashboard() {
     $("#low-stock").addEventListener("submit", restock);
     $("#business-requests").addEventListener("click", reviewBusiness);
     $("#order-filters").addEventListener("click", filterOrders);
-    $("#admin-orders").addEventListener("click", changeOrderStatus);
+    $("#admin-orders").addEventListener("click", onOrderClick);
     $("#refresh").addEventListener("click", loadDashboard);
     loadDashboard();
 }

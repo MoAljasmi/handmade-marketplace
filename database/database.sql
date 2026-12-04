@@ -53,6 +53,8 @@ drop function if exists public.review_business(bigint, boolean) cascade;
 drop function if exists public.get_seller_stats()        cascade;
 drop function if exists public.get_seller_orders()       cascade;
 drop function if exists public.check_order_status()      cascade;
+drop function if exists public.mark_order_ready(bigint)  cascade;
+drop function if exists public.confirm_pickup(bigint, bigint) cascade;
 drop policy   if exists "Sellers upload photos to their own folder" on storage.objects;
 drop policy   if exists "Sellers can see their own photos"          on storage.objects;
 drop policy   if exists "Sellers can delete their own photos"       on storage.objects;
@@ -151,7 +153,10 @@ create table public.order_items (
     product_id     bigint        not null references public.product (product_id) on delete restrict,
     quantity       integer       not null check (quantity between 1 and 20),
     unit_price     numeric(10,2) not null check (unit_price > 0),   -- copied from product by trigger
-    unique (order_id, product_id)
+    ready_at       timestamptz,     -- the home business has it ready for pickup
+    picked_up_at   timestamptz,     -- Baytna picked it up from the home business
+    unique (order_id, product_id),
+    constraint order_items_pickup_after_ready check (picked_up_at is null or ready_at is not null)
 );
 
 -- Product reviews and ratings (additional feature of Project 3)
@@ -484,21 +489,36 @@ end;
 $$;
 
 -- 4.10 An order's status only moves forward:
---      pending -> processing -> shipped -> delivered,
---      and it can be cancelled until it is shipped.
+--      pending -> processing -> shipped (out for delivery) -> delivered,
+--      and it can be cancelled until it is out for delivery. It is
+--      processing once a home business has its products ready, and out
+--      for delivery only when Baytna has picked up every product.
 create function public.check_order_status()
 returns trigger
 language plpgsql
 set search_path = public
 as $$
 begin
-    if new.status is distinct from old.status and not (
+    if new.status is not distinct from old.status then
+        return new;
+    end if;
+    if not (
            (old.status = 'pending'    and new.status in ('processing', 'cancelled'))
         or (old.status = 'processing' and new.status in ('shipped', 'cancelled'))
         or (old.status = 'shipped'    and new.status = 'delivered')
     ) then
         raise exception 'Order status cannot change from % to %', old.status, new.status
             using errcode = '23514';
+    end if;
+    if new.status = 'processing' and not exists (
+        select 1 from public.order_items where order_id = new.order_id and ready_at is not null
+    ) then
+        raise exception 'No home business has this order ready yet' using errcode = '23514';
+    end if;
+    if new.status = 'shipped' and exists (
+        select 1 from public.order_items where order_id = new.order_id and picked_up_at is null
+    ) then
+        raise exception 'Baytna has not picked up every product of this order yet' using errcode = '23514';
     end if;
     return new;
 end;
@@ -596,8 +616,8 @@ create policy "Customers can cancel their own pending orders"
     using (customer_id = auth.uid() and status = 'pending')
     with check (customer_id = auth.uid() and status in ('pending', 'cancelled'));
 
--- Administrators move orders through processing, shipped and delivered
--- (the column privileges below limit updates on orders to the status)
+-- Administrators mark orders delivered or cancel them (the trigger in 4.10
+-- checks each step; the column privileges below limit updates to the status)
 create policy "Administrators can update order status"
     on public.orders for update
     to authenticated
@@ -859,18 +879,21 @@ $$;
 revoke execute on function public.get_seller_stats() from public, anon;
 grant  execute on function public.get_seller_stats() to authenticated;
 
--- 7.3 The order lines of the logged-in seller's products, so they know what
---     to prepare. No customer name, phone or address: Baytna delivers.
+-- 7.3 The order lines of the logged-in seller's products, with the time
+--     they were ready and picked up. No customer name, phone or address:
+--     Baytna delivers.
 create function public.get_seller_orders()
 returns table (order_id bigint, order_date timestamptz, status varchar, shipping_city varchar,
-               product_id bigint, name varchar, name_ar varchar, quantity integer, unit_price numeric)
+               product_id bigint, name varchar, name_ar varchar, quantity integer, unit_price numeric,
+               ready_at timestamptz, picked_up_at timestamptz)
 language sql
 stable
 security definer
 set search_path = public
 as $$
     select o.order_id, o.order_date, o.status, o.shipping_city,
-           p.product_id, p.name, p.name_ar, oi.quantity, oi.unit_price
+           p.product_id, p.name, p.name_ar, oi.quantity, oi.unit_price,
+           oi.ready_at, oi.picked_up_at
       from public.order_items oi
       join public.orders o     on o.order_id = oi.order_id
       join public.product p    on p.product_id = oi.product_id
@@ -881,6 +904,108 @@ $$;
 
 revoke execute on function public.get_seller_orders() from public, anon;
 grant  execute on function public.get_seller_orders() to authenticated;
+
+-- 7.4 A home business marks all its products in an order as ready for
+--     pickup. The first business to do so moves the order to processing.
+create function public.mark_order_ready(p_order_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_status varchar(20);
+begin
+    -- lock the order so a pickup or a cancel cannot happen at the same moment
+    select status into v_status from public.orders where order_id = p_order_id for update;
+
+    if not exists (
+        select 1
+          from public.order_items oi
+          join public.product p    on p.product_id = oi.product_id
+          join public.businesses b on b.business_id = p.business_id
+         where oi.order_id = p_order_id
+           and b.owner_id = auth.uid()
+    ) then
+        raise exception 'This order has none of your products' using errcode = '42501';
+    end if;
+    if v_status not in ('pending', 'processing') then
+        raise exception 'This order can no longer be prepared' using errcode = 'P0001';
+    end if;
+
+    update public.order_items oi
+       set ready_at = now()
+      from public.product p, public.businesses b
+     where oi.order_id = p_order_id
+       and p.product_id = oi.product_id
+       and b.business_id = p.business_id
+       and b.owner_id = auth.uid()
+       and oi.ready_at is null;
+
+    if v_status = 'pending' then
+        update public.orders set status = 'processing' where order_id = p_order_id;
+    end if;
+end;
+$$;
+
+-- 7.5 An administrator records that Baytna picked up one home business's
+--     products. A business with no owner account (the sample businesses)
+--     is handled by the Baytna team, so it skips the ready step. When every
+--     product is picked up the order is out for delivery (shipped).
+--     Returns the order's new status.
+create function public.confirm_pickup(p_order_id bigint, p_business_id bigint)
+returns varchar
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_status    varchar(20);
+    v_has_owner boolean;
+    v_lines     integer;
+begin
+    if not public.is_admin() then
+        raise exception 'Only administrators can confirm a pickup' using errcode = '42501';
+    end if;
+
+    select status into v_status from public.orders where order_id = p_order_id for update;
+    if v_status is null or v_status not in ('pending', 'processing') then
+        raise exception 'This order can no longer be picked up' using errcode = 'P0001';
+    end if;
+
+    select owner_id is not null into v_has_owner
+      from public.businesses where business_id = p_business_id;
+
+    update public.order_items oi
+       set ready_at     = coalesce(oi.ready_at, now()),
+           picked_up_at = now()
+      from public.product p
+     where oi.order_id = p_order_id
+       and p.product_id = oi.product_id
+       and p.business_id = p_business_id
+       and oi.picked_up_at is null
+       and (oi.ready_at is not null or not v_has_owner);
+    get diagnostics v_lines = row_count;
+    if v_lines = 0 then
+        raise exception 'Nothing is ready to pick up from this home business' using errcode = 'P0001';
+    end if;
+
+    if v_status = 'pending' then
+        update public.orders set status = 'processing' where order_id = p_order_id;
+        v_status := 'processing';
+    end if;
+    if not exists (select 1 from public.order_items where order_id = p_order_id and picked_up_at is null) then
+        update public.orders set status = 'shipped' where order_id = p_order_id;
+        v_status := 'shipped';
+    end if;
+    return v_status;
+end;
+$$;
+
+revoke execute on function public.mark_order_ready(bigint)       from public, anon;
+revoke execute on function public.confirm_pickup(bigint, bigint) from public, anon;
+grant  execute on function public.mark_order_ready(bigint)       to authenticated;
+grant  execute on function public.confirm_pickup(bigint, bigint) to authenticated;
 
 
 -- ---------------------------------------------------------------------

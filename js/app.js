@@ -31,7 +31,7 @@ const EMIRATE_NAMES = {
 const STATUS_NAMES = {
     pending: ["قيد الانتظار", "Pending"],
     processing: ["قيد التجهيز", "Processing"],
-    shipped: ["تم الشحن", "Shipped"],
+    shipped: ["قيد التوصيل", "Out for delivery"],
     delivered: ["تم التوصيل", "Delivered"],
     cancelled: ["ملغي", "Cancelled"]
 };
@@ -198,12 +198,53 @@ function showToast(text, type = "success") {
     setTimeout(() => toast.remove(), 3000);
 }
 
+/* One window to confirm an action that can't be undone (cancel, reject,
+   delete). Resolves to true when the user confirms. Callers escape any
+   text that comes from the database. */
+function confirmDialog({ title, text = "", confirmLabel }) {
+    let dialog = $("#confirm-dialog");
+    if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.id = "confirm-dialog";
+        dialog.className = "confirm-dialog";
+        dialog.setAttribute("aria-labelledby", "confirm-title");
+        // a click on the dark backdrop closes the window
+        dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+        document.body.appendChild(dialog);
+    }
+    dialog.innerHTML = `
+        <form method="dialog">
+            <h2 id="confirm-title">${title}</h2>
+            ${text ? `<p>${text}</p>` : ""}
+            <div class="form-actions">
+                <button type="submit" value="confirm" class="btn btn--danger-solid">${confirmLabel}</button>
+                <button type="submit" value="back" class="btn btn--ghost" autofocus>${tr("رجوع", "Go back")}</button>
+            </div>
+        </form>`;
+    dialog.returnValue = "";
+    dialog.showModal();
+    return new Promise(resolve => {
+        dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+    });
+}
+
+/* Messages raised by the order rules in the database */
+const ORDER_ERRORS = [
+    ["Order status cannot change", "لا يمكن نقل الطلب إلى هذه الحالة. حدّث الصفحة لرؤية حالته الحالية.", "The order can't move to this status. Refresh the page to see its current status."],
+    ["This order can no longer be prepared", "هذا الطلب أُلغي أو خرج للتوصيل، فلا يحتاج تجهيزًا. حدّث الصفحة.", "This order was cancelled or is already out for delivery. Refresh the page."],
+    ["This order can no longer be picked up", "هذا الطلب أُلغي أو خرج للتوصيل. حدّث الصفحة.", "This order was cancelled or is already out for delivery. Refresh the page."],
+    ["Nothing is ready to pick up", "لا توجد منتجات جاهزة للاستلام من هذا المشروع. حدّث الصفحة.", "Nothing is ready to pick up from this business. Refresh the page."],
+    ["No home business has this order ready", "لم يجهّز أي مشروع منتجاته في هذا الطلب بعد.", "No business has its products ready in this order yet."],
+    ["Baytna has not picked up every product", "لم تُستلم كل منتجات الطلب من المشاريع بعد.", "Not every product of this order has been picked up yet."]
+];
+
 /* Friendly text for common Supabase errors */
 function friendlyError(error) {
     const unexpected = tr("حدث خطأ غير متوقع. حاول مرة أخرى.", "Something went wrong. Please try again.");
     if (!error) return unexpected;
     const message = error.message || "";
-    if (message.startsWith("Order status cannot change")) return tr("لا يمكن نقل الطلب إلى هذه الحالة. حدّث الصفحة لرؤية حالته الحالية.", "The order can't move to this status. Refresh the page to see its current status.");
+    const orderError = ORDER_ERRORS.find(([start]) => message.startsWith(start));
+    if (orderError) return tr(orderError[1], orderError[2]);
     if (error.code === "42501") return tr("ليست لديك صلاحية للقيام بهذا الإجراء.", "You are not allowed to do this.");
     if (error.code === "23505") return tr("هذا السجل موجود مسبقًا.", "This already exists.");
     if (error.code === "23503") return tr("لا يمكن حذف هذا السجل لأنه مرتبط بطلبات سابقة.", "This can't be deleted because it is part of earlier orders.");

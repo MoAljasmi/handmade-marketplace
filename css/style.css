@@ -2634,10 +2634,45 @@ th {
     gap: 6px;
 }
 
-.btn--danger.is-confirming {
+.btn--danger-solid {
     background: var(--danger);
     border-color: var(--danger);
     color: var(--surface);
+}
+
+.btn--danger-solid:hover {
+    background: #86271A;
+    border-color: #86271A;
+    color: var(--surface);
+}
+
+/* Confirm window for actions that can't be undone */
+.confirm-dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-hover);
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(32, 44, 39, .45);
+}
+
+.confirm-dialog form {
+    padding: 24px;
+}
+
+.confirm-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.confirm-dialog p {
+    margin: 0 0 16px;
+    color: var(--text-secondary);
 }
 
 .photo-field {
@@ -2688,8 +2723,38 @@ th {
     margin-bottom: 0;
 }
 
-.order-card__items small {
-    font-size: 13px;
+.order-card__progress {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.order-shops {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.order-shop {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px 0;
+}
+
+.order-shop__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding-bottom: 8px;
+}
+
+.order-shop__head .btn {
+    margin-inline-start: auto;
+}
+
+.order-shop .order-card__items {
+    margin: 0;
 }
 
 .request-list {

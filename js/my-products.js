@@ -24,7 +24,6 @@ let sellerProducts = [];
 let sellerSales = new Map(); // product_id -> { units_sold, revenue }
 let categories = [];
 let editingId = null;       // product being edited, or null when adding a new one
-let deleteTimer = null;
 
 /* ---------- Gates: no business yet, or not approved yet ---------- */
 function showGate(business) {
@@ -174,18 +173,18 @@ function renderLayout() {
                 <h2 id="seller-orders-title">${tr("طلبات منتجاتي", "Orders for my products")}</h2>
                 <span id="seller-orders-badge"></span>
             </div>
-            <p class="muted">${tr("جهّز منتجات الطلبات الجديدة خلال يومي عمل، وفريق بيتنا يتولى التوصيل والدفع عند الاستلام.",
-                                  "Prepare the products of new orders within two working days. The Baytna team takes care of delivery and payment on delivery.")}</p>
+            <p class="muted">${tr("جهّز منتجات كل طلب جديد خلال يومي عمل ثم اضغط «جاهز للاستلام». فريق بيتنا يستلمها منك ويوصلها للعميل، والدفع عند الاستلام.",
+                                  "Prepare the products of each new order within two working days, then press “Ready for pickup”. The Baytna team collects them from you and delivers them; the customer pays on delivery.")}</p>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th scope="col">${tr("الطلب", "Order")}</th>
                             <th scope="col">${tr("التاريخ", "Date")}</th>
-                            <th scope="col">${tr("المنتج", "Product")}</th>
-                            <th scope="col">${tr("الكمية", "Quantity")}</th>
+                            <th scope="col">${tr("المنتجات", "Products")}</th>
                             <th scope="col">${tr("الإمارة", "Emirate")}</th>
                             <th scope="col">${tr("الحالة", "Status")}</th>
+                            <th scope="col"><span class="sr-only">${tr("التجهيز", "Preparation")}</span></th>
                         </tr>
                     </thead>
                     <tbody id="seller-order-rows">
@@ -202,6 +201,7 @@ function renderLayout() {
     $("#close-form").addEventListener("click", () => closeForm(true));
     $("#add-product").addEventListener("click", onAddClick);
     $("#seller-rows").addEventListener("click", onRowClick);
+    $("#seller-order-rows").addEventListener("click", markReady);
 }
 
 function renderKpis() {
@@ -279,6 +279,50 @@ async function loadProducts() {
 
 /* Orders that include this seller's products. Baytna delivers, so the
    seller sees what to prepare but not who ordered it or where they live. */
+const SELLER_STEPS = {
+    todo: ["بانتظار تجهيزك", "Waiting for you", "pending"],
+    ready: ["جاهز، بانتظار الاستلام", "Ready, waiting for pickup", "processing"],
+    picked: ["استلمه فريق بيتنا", "Picked up by Baytna", "delivered"]
+};
+
+// One entry per order, with this seller's lines in it
+function groupSellerOrders(lines) {
+    const orders = new Map();
+    lines.forEach(line => {
+        if (!orders.has(line.order_id)) orders.set(line.order_id, { ...line, lines: [] });
+        orders.get(line.order_id).lines.push(line);
+    });
+    return [...orders.values()];
+}
+
+// The seller's own part of an open order: to prepare, ready or picked up
+function sellerStep(order) {
+    if (order.status !== "pending" && order.status !== "processing") return null;
+    if (order.lines.every(l => l.picked_up_at)) return "picked";
+    if (order.lines.every(l => l.ready_at)) return "ready";
+    return "todo";
+}
+
+function sellerOrderRowHtml(order) {
+    const step = sellerStep(order);
+    const badge = step
+        ? `<span class="badge badge--${SELLER_STEPS[step][2]}">${tr(SELLER_STEPS[step][0], SELLER_STEPS[step][1])}</span>`
+        : `<span class="badge badge--status badge--${escapeHtml(order.status)}">${escapeHtml(statusName(order.status))}</span>`;
+    const products = order.lines.map(l =>
+        `<a href="product-detail.html?id=${l.product_id}">${dbText(loc(l, "name"))}</a> <span class="muted">&times; ${l.quantity}</span>`).join("<br>");
+    return `
+        <tr>
+            <td>#${order.order_id}</td>
+            <td>${formatDate(order.order_date)}</td>
+            <td>${products}</td>
+            <td>${escapeHtml(emirateName(order.shipping_city))}</td>
+            <td>${badge}</td>
+            <td>${step === "todo"
+                ? `<button type="button" class="btn btn--small" data-ready="${order.order_id}">${tr("جاهز للاستلام", "Ready for pickup")}</button>`
+                : ""}</td>
+        </tr>`;
+}
+
 async function loadSellerOrders() {
     const rows = $("#seller-order-rows");
     const { data, error } = await supabaseClient.rpc("get_seller_orders");
@@ -286,21 +330,32 @@ async function loadSellerOrders() {
         rows.innerHTML = `<tr><td colspan="6"><p class="alert alert--error">${escapeHtml(friendlyError(error))}</p></td></tr>`;
         return;
     }
-    const toPrepare = new Set(data.filter(r => r.status === "pending" || r.status === "processing").map(r => r.order_id)).size;
+    const orders = groupSellerOrders(data);
+    const toPrepare = orders.filter(o => sellerStep(o) === "todo").length;
     $("#seller-orders-badge").innerHTML = toPrepare
         ? `<span class="badge badge--pending">${tr(`بانتظار التجهيز: ${toPrepare}`, `To prepare: ${toPrepare}`)}</span>`
         : "";
-    rows.innerHTML = data.length
-        ? data.map(r => `
-        <tr>
-            <td>#${r.order_id}</td>
-            <td>${formatDate(r.order_date)}</td>
-            <td><a href="product-detail.html?id=${r.product_id}">${dbText(loc(r, "name"))}</a></td>
-            <td>${r.quantity}</td>
-            <td>${escapeHtml(emirateName(r.shipping_city))}</td>
-            <td><span class="badge badge--status badge--${escapeHtml(r.status)}">${escapeHtml(statusName(r.status))}</span></td>
-        </tr>`).join("")
+    rows.innerHTML = orders.length
+        ? orders.map(sellerOrderRowHtml).join("")
         : `<tr><td colspan="6" class="muted">${tr("لا توجد طلبات على منتجاتك بعد.", "There are no orders for your products yet.")}</td></tr>`;
+}
+
+// One click: the database marks only this seller's products in the order
+async function markReady(event) {
+    const button = event.target.closest("[data-ready]");
+    if (!button) return;
+    const id = Number(button.dataset.ready);
+    button.disabled = true;
+    const { error } = await supabaseClient.rpc("mark_order_ready", { p_order_id: id });
+    if (error) {
+        button.disabled = false;
+        showToast(friendlyError(error), "error");
+        loadSellerOrders();
+        return;
+    }
+    showToast(tr(`طلب #${id} جاهز للاستلام. سيمرّ فريق بيتنا لاستلامه منك.`,
+                 `Order #${id} is ready for pickup. The Baytna team will collect it from you.`));
+    loadSellerOrders();
 }
 
 /* ---------- Photo upload (Supabase Storage) ---------- */
@@ -482,7 +537,6 @@ function closeForm(focusButton) {
 /* "Add a product" opens an empty form, switches from editing to adding,
    or closes the form when it is already open for a new product */
 function onAddClick() {
-    resetDeleteButtons();
     if (!$("#product-form").hidden && !editingId) {
         closeForm(false);
         return;
@@ -491,27 +545,19 @@ function onAddClick() {
     showForm();
 }
 
-/* ---------- Delete (asks for a second click instead of a pop-up) ---------- */
-function resetDeleteButtons() {
-    clearTimeout(deleteTimer);
-    $all("[data-delete].is-confirming").forEach(button => {
-        button.classList.remove("is-confirming");
-        button.textContent = tr("حذف", "Delete");
-    });
-}
-
+/* ---------- Delete ---------- */
 async function deleteProduct(button) {
     const id = Number(button.dataset.delete);
-    if (!button.classList.contains("is-confirming")) {
-        resetDeleteButtons();
-        button.classList.add("is-confirming");
-        button.textContent = tr("تأكيد الحذف", "Confirm delete");
-        deleteTimer = setTimeout(resetDeleteButtons, 5000);
-        return;
-    }
-    resetDeleteButtons();
-    button.disabled = true;
     const product = sellerProducts.find(p => Number(p.product_id) === id);
+    const confirmed = await confirmDialog({
+        title: tr(`حذف «${product ? dbText(loc(product, "name")) : "#" + id}»؟`,
+                  `Delete “${product ? dbText(loc(product, "name")) : "#" + id}”?`),
+        text: tr("يختفي المنتج وصورته من المتجر، ولا يمكن التراجع عن الحذف.",
+                 "The product and its photo leave the shop. This can't be undone."),
+        confirmLabel: tr("حذف المنتج", "Delete product")
+    });
+    if (!confirmed) return;
+    button.disabled = true;
 
     // DELETE: allowed only for the owner's products; orders keep a foreign key to product
     const { data, error } = await supabaseClient
@@ -539,7 +585,6 @@ async function deleteProduct(button) {
 function onRowClick(event) {
     const edit = event.target.closest("[data-edit]");
     if (edit) {
-        resetDeleteButtons();
         startEdit(Number(edit.dataset.edit));
         return;
     }
