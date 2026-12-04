@@ -346,6 +346,24 @@ code {
     background: var(--soft-tint);
 }
 
+.chip[aria-pressed="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--canvas);
+}
+
+.chip__count {
+    font-weight: 700;
+    margin-inline-start: 2px;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 16px;
+}
+
 /* ---------- Header ---------- */
 .site-header {
     position: sticky;
@@ -2566,6 +2584,7 @@ th {
 }
 
 .seller-products h2,
+.seller-orders h2,
 .product-form h2 {
     font-size: 20px;
 }
@@ -2643,12 +2662,34 @@ th {
     font-size: 14px;
 }
 
-.requests-card {
+.requests-card,
+.orders-card {
     margin-bottom: 18px;
 }
 
-.requests-card h2 {
+.requests-card h2,
+.orders-card h2 {
     font-size: 19px;
+}
+
+.order-card__delivery {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--canvas);
+    font-size: 15px;
+}
+
+.order-card__delivery p {
+    margin: 0 0 4px;
+}
+
+.order-card__delivery p:last-child {
+    margin-bottom: 0;
+}
+
+.order-card__items small {
+    font-size: 13px;
 }
 
 .request-list {

@@ -19,7 +19,7 @@
 --    4. Functions and triggers (business rules enforced by the database)
 --    5. Row Level Security (RLS) policies
 --    6. Privileges (which columns each role may touch)
---    7. Analytics functions (administrators and sellers)
+--    7. Analytics and order functions (administrators and sellers)
 --    8. Product photo storage (Supabase Storage)
 --    9. Sample data
 --   10. Useful queries (admin account, smart search examples)
@@ -51,6 +51,8 @@ drop function if exists public.has_approved_business()   cascade;
 drop function if exists public.business_before_update()  cascade;
 drop function if exists public.review_business(bigint, boolean) cascade;
 drop function if exists public.get_seller_stats()        cascade;
+drop function if exists public.get_seller_orders()       cascade;
+drop function if exists public.check_order_status()      cascade;
 drop policy   if exists "Sellers upload photos to their own folder" on storage.objects;
 drop policy   if exists "Sellers can see their own photos"          on storage.objects;
 drop policy   if exists "Sellers can delete their own photos"       on storage.objects;
@@ -481,6 +483,31 @@ begin
 end;
 $$;
 
+-- 4.10 An order's status only moves forward:
+--      pending -> processing -> shipped -> delivered,
+--      and it can be cancelled until it is shipped.
+create function public.check_order_status()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+    if new.status is distinct from old.status and not (
+           (old.status = 'pending'    and new.status in ('processing', 'cancelled'))
+        or (old.status = 'processing' and new.status in ('shipped', 'cancelled'))
+        or (old.status = 'shipped'    and new.status = 'delivered')
+    ) then
+        raise exception 'Order status cannot change from % to %', old.status, new.status
+            using errcode = '23514';
+    end if;
+    return new;
+end;
+$$;
+
+create trigger orders_before_status_update
+before update of status on public.orders
+for each row execute function public.check_order_status();
+
 
 -- ---------------------------------------------------------------------
 -- 5. Row Level Security
@@ -568,6 +595,14 @@ create policy "Customers can cancel their own pending orders"
     to authenticated
     using (customer_id = auth.uid() and status = 'pending')
     with check (customer_id = auth.uid() and status in ('pending', 'cancelled'));
+
+-- Administrators move orders through processing, shipped and delivered
+-- (the column privileges below limit updates on orders to the status)
+create policy "Administrators can update order status"
+    on public.orders for update
+    to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
 
 -- order_items: visible and insertable only through the customer's own orders
 create policy "Customers can view items of their own orders"
@@ -689,7 +724,7 @@ grant  execute on function public.review_business(bigint, boolean) to authentica
 
 
 -- ---------------------------------------------------------------------
--- 7. Analytics
+-- 7. Analytics and orders
 -- 7.1 Dashboard for administrators: totals only, never customer names,
 --     e-mails or addresses.
 -- ---------------------------------------------------------------------
@@ -823,6 +858,29 @@ $$;
 
 revoke execute on function public.get_seller_stats() from public, anon;
 grant  execute on function public.get_seller_stats() to authenticated;
+
+-- 7.3 The order lines of the logged-in seller's products, so they know what
+--     to prepare. No customer name, phone or address: Baytna delivers.
+create function public.get_seller_orders()
+returns table (order_id bigint, order_date timestamptz, status varchar, shipping_city varchar,
+               product_id bigint, name varchar, name_ar varchar, quantity integer, unit_price numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+    select o.order_id, o.order_date, o.status, o.shipping_city,
+           p.product_id, p.name, p.name_ar, oi.quantity, oi.unit_price
+      from public.order_items oi
+      join public.orders o     on o.order_id = oi.order_id
+      join public.product p    on p.product_id = oi.product_id
+      join public.businesses b on b.business_id = p.business_id
+     where b.owner_id = auth.uid()
+     order by o.order_date desc, o.order_id desc, p.name;
+$$;
+
+revoke execute on function public.get_seller_orders() from public, anon;
+grant  execute on function public.get_seller_orders() to authenticated;
 
 
 -- ---------------------------------------------------------------------

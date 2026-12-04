@@ -203,6 +203,7 @@ function friendlyError(error) {
     const unexpected = tr("حدث خطأ غير متوقع. حاول مرة أخرى.", "Something went wrong. Please try again.");
     if (!error) return unexpected;
     const message = error.message || "";
+    if (message.startsWith("Order status cannot change")) return tr("لا يمكن نقل الطلب إلى هذه الحالة. حدّث الصفحة لرؤية حالته الحالية.", "The order can't move to this status. Refresh the page to see its current status.");
     if (error.code === "42501") return tr("ليست لديك صلاحية للقيام بهذا الإجراء.", "You are not allowed to do this.");
     if (error.code === "23505") return tr("هذا السجل موجود مسبقًا.", "This already exists.");
     if (error.code === "23503") return tr("لا يمكن حذف هذا السجل لأنه مرتبط بطلبات سابقة.", "This can't be deleted because it is part of earlier orders.");

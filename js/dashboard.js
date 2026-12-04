@@ -5,6 +5,9 @@
  *   - UPDATE: restock a low-stock product (RLS: admins only)
  *   - SELECT pending home business requests, and approve or reject them
  *     with the review_business() function (administrators only)
+ *   - SELECT every order with its items, and UPDATE orders.status to move
+ *     an order forward (RLS: administrators only; a trigger allows only
+ *     the next step, and cancelling puts the products back in stock)
  */
 
 const CHART_COLORS = ["#173D33", "#BB6047", "#C9D5BC", "#28634F", "#E3A58E", "#52645A", "#8FA986"];
@@ -217,6 +220,138 @@ async function reviewBusiness(event) {
     loadDashboard();
 }
 
+/* ---------- Orders ---------- */
+const OPEN_STATUSES = ["pending", "processing", "shipped"];
+const ORDER_FILTERS = [
+    { key: "open", names: ["تحتاج إجراء", "To do"], test: s => OPEN_STATUSES.includes(s) },
+    { key: "all", names: ["الكل", "All"], test: () => true },
+    ...["pending", "processing", "shipped", "delivered", "cancelled"].map(key => ({ key, test: s => s === key }))
+];
+// The next steps an administrator can take. The database checks the same rules.
+const ORDER_NEXT = {
+    pending: [["processing", ["بدء التجهيز", "Start processing"]], ["cancelled", ["إلغاء الطلب", "Cancel order"]]],
+    processing: [["shipped", ["تسجيل الشحن", "Mark as shipped"]], ["cancelled", ["إلغاء الطلب", "Cancel order"]]],
+    shipped: [["delivered", ["تسجيل التوصيل", "Mark as delivered"]]]
+};
+let adminOrders = [];
+let orderFilter = "open";
+
+function orderFiltersHtml() {
+    return ORDER_FILTERS.map(f => {
+        const label = f.names ? tr(f.names[0], f.names[1]) : statusName(f.key);
+        const count = adminOrders.filter(o => f.test(o.status)).length;
+        return `<button type="button" class="chip" data-filter="${f.key}" aria-pressed="${f.key === orderFilter}">${label} <span class="chip__count">${count}</span></button>`;
+    }).join("");
+}
+
+function adminOrderHtml(o) {
+    const items = o.order_items.map(item => {
+        const p = item.product || {};
+        const shop = p.businesses ? loc(p.businesses, "name") : "";
+        return `
+        <li>
+            <a href="product-detail.html?id=${p.product_id}">${dbText(loc(p, "name"))}</a>
+            ${shop ? `<small class="muted">${dbText(shop)}</small>` : ""}
+            <span class="muted">&times; ${item.quantity}</span>
+            <span>${formatMoney(item.unit_price * item.quantity)}</span>
+        </li>`;
+    }).join("");
+    const actions = (ORDER_NEXT[o.status] || []).map(([next, names]) => `
+        <button type="button" class="btn btn--small${next === "cancelled" ? " btn--ghost btn--danger" : ""}" data-next-status="${next}">${tr(names[0], names[1])}</button>`).join("");
+    const phone = o.shipping_phone || "";
+    return `
+    <article class="order-card" data-order="${o.order_id}" data-status="${escapeHtml(o.status)}">
+        <header class="order-card__head">
+            <div>
+                <h3>${tr("طلب رقم", "Order")} #${o.order_id}</h3>
+                <p class="muted">${formatDate(o.order_date)} &middot; ${escapeHtml(paymentName(o.payment_method))}</p>
+            </div>
+            <span class="badge badge--status badge--${escapeHtml(o.status)}">${escapeHtml(statusName(o.status))}</span>
+        </header>
+        <div class="order-card__delivery">
+            <p><strong>${dbText(o.shipping_name)}</strong> &middot; <a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ""))}" dir="ltr">${escapeHtml(phone)}</a></p>
+            <p>${escapeHtml(emirateName(o.shipping_city))} &middot; ${dbText(o.shipping_address)}</p>
+            ${o.notes ? `<p class="muted">${tr("ملاحظات:", "Notes:")} ${dbText(o.notes)}</p>` : ""}
+        </div>
+        <ul class="order-card__items">${items}</ul>
+        <footer class="order-card__foot">
+            <strong>${tr("الإجمالي", "Total")} ${formatMoney(o.total)}</strong>
+            ${actions ? `<div class="row-actions">${actions}</div>` : ""}
+        </footer>
+    </article>`;
+}
+
+function renderOrders() {
+    $("#order-filters").innerHTML = orderFiltersHtml();
+    const filter = ORDER_FILTERS.find(f => f.key === orderFilter);
+    const shown = adminOrders.filter(o => filter.test(o.status));
+    $("#admin-orders").innerHTML = shown.length
+        ? shown.map(adminOrderHtml).join("")
+        : `<p class="muted">${orderFilter === "open"
+            ? tr("لا توجد طلبات تحتاج إجراء.", "No orders need action.")
+            : tr("لا توجد طلبات بهذه الحالة.", "No orders have this status.")}</p>`;
+}
+
+async function loadOrders() {
+    // SELECT the latest orders with their items, products and home businesses
+    // (RLS: customers see only their own orders, administrators see every order)
+    const { data, error } = await supabaseClient
+        .from("orders")
+        .select("order_id, order_date, status, shipping_name, shipping_phone, shipping_city, shipping_address, payment_method, notes, total, order_items(quantity, unit_price, product(product_id, name, name_ar, businesses(name, name_ar)))")
+        .order("order_date", { ascending: false })
+        .limit(100);
+    if (error) {
+        $("#admin-orders").innerHTML = `<p class="alert alert--error">${escapeHtml(friendlyError(error))}</p>`;
+        return;
+    }
+    adminOrders = data;
+    renderOrders();
+}
+
+function filterOrders(event) {
+    const chip = event.target.closest("[data-filter]");
+    if (!chip) return;
+    orderFilter = chip.dataset.filter;
+    renderOrders();
+    $(`[data-filter="${orderFilter}"]`).focus();
+}
+
+async function changeOrderStatus(event) {
+    const button = event.target.closest("[data-next-status]");
+    if (!button) return;
+    const card = button.closest("[data-order]");
+    const id = Number(card.dataset.order);
+    const next = button.dataset.nextStatus;
+    // Cancelling asks for a second click
+    if (next === "cancelled" && !button.classList.contains("is-confirming")) {
+        button.classList.add("is-confirming");
+        button.textContent = tr("تأكيد الإلغاء", "Confirm cancel");
+        setTimeout(() => {
+            button.classList.remove("is-confirming");
+            button.textContent = tr("إلغاء الطلب", "Cancel order");
+        }, 5000);
+        return;
+    }
+    $all("button", card).forEach(b => { b.disabled = true; });
+
+    // UPDATE orders.status, only if the order still has the status shown on the page
+    const { data, error } = await supabaseClient
+        .from("orders")
+        .update({ status: next })
+        .eq("order_id", id)
+        .eq("status", card.dataset.status)
+        .select("order_id");
+
+    if (error || !data.length) {
+        showToast(error ? friendlyError(error)
+                        : tr("تغيّرت حالة هذا الطلب، أو ليست لديك صلاحية لتحديثه.", "This order has changed, or you are not allowed to update it."), "error");
+        loadOrders();
+        return;
+    }
+    showToast(tr(`الطلب #${id} أصبح: ${statusName(next)}`, `Order #${id} is now: ${statusName(next)}`));
+    loadDashboard();   // the totals, charts and stock change too
+}
+
 async function loadDashboard() {
     const { data, error } = await supabaseClient.rpc("get_dashboard_stats");
     if (error && error.code !== "42501") {
@@ -240,6 +375,7 @@ async function loadDashboard() {
     renderCharts(data);
     renderTables(data);
     loadRequests();
+    loadOrders();
 }
 
 async function initDashboard() {
@@ -247,6 +383,8 @@ async function initDashboard() {
     if (!user) return;
     $("#low-stock").addEventListener("submit", restock);
     $("#business-requests").addEventListener("click", reviewBusiness);
+    $("#order-filters").addEventListener("click", filterOrders);
+    $("#admin-orders").addEventListener("click", changeOrderStatus);
     $("#refresh").addEventListener("click", loadDashboard);
     loadDashboard();
 }

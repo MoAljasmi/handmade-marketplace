@@ -5,6 +5,8 @@
  *   INSERT  a new product, with its photo uploaded to Supabase Storage
  *   UPDATE  the text, price, stock and photo of a product
  *   DELETE  a product that has never been ordered
+ *   RPC     get_seller_orders(): the order lines of the seller's products,
+ *           without the customer's name, phone or address
  *   The product form opens under the products table from "Add a product"
  *   or a row's "Edit" button.
  *   The RLS policies on product only let a user change the products of
@@ -167,6 +169,31 @@ function renderLayout() {
             </div>
         </section>
         ${productFormHtml()}
+        <section class="card seller-orders" aria-labelledby="seller-orders-title">
+            <div class="card-head">
+                <h2 id="seller-orders-title">${tr("طلبات منتجاتي", "Orders for my products")}</h2>
+                <span id="seller-orders-badge"></span>
+            </div>
+            <p class="muted">${tr("جهّز منتجات الطلبات الجديدة خلال يومي عمل، وفريق بيتنا يتولى التوصيل والدفع عند الاستلام.",
+                                  "Prepare the products of new orders within two working days. The Baytna team takes care of delivery and payment on delivery.")}</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">${tr("الطلب", "Order")}</th>
+                            <th scope="col">${tr("التاريخ", "Date")}</th>
+                            <th scope="col">${tr("المنتج", "Product")}</th>
+                            <th scope="col">${tr("الكمية", "Quantity")}</th>
+                            <th scope="col">${tr("الإمارة", "Emirate")}</th>
+                            <th scope="col">${tr("الحالة", "Status")}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="seller-order-rows">
+                        <tr><td colspan="6" class="muted">${tr("جارٍ التحميل...", "Loading...")}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>`;
 
     const form = $("#product-form");
@@ -248,6 +275,32 @@ async function loadProducts() {
     sellerSales = new Map(sales.data.map(s => [Number(s.product_id), s]));
     renderKpis();
     renderRows();
+}
+
+/* Orders that include this seller's products. Baytna delivers, so the
+   seller sees what to prepare but not who ordered it or where they live. */
+async function loadSellerOrders() {
+    const rows = $("#seller-order-rows");
+    const { data, error } = await supabaseClient.rpc("get_seller_orders");
+    if (error) {
+        rows.innerHTML = `<tr><td colspan="6"><p class="alert alert--error">${escapeHtml(friendlyError(error))}</p></td></tr>`;
+        return;
+    }
+    const toPrepare = new Set(data.filter(r => r.status === "pending" || r.status === "processing").map(r => r.order_id)).size;
+    $("#seller-orders-badge").innerHTML = toPrepare
+        ? `<span class="badge badge--pending">${tr(`بانتظار التجهيز: ${toPrepare}`, `To prepare: ${toPrepare}`)}</span>`
+        : "";
+    rows.innerHTML = data.length
+        ? data.map(r => `
+        <tr>
+            <td>#${r.order_id}</td>
+            <td>${formatDate(r.order_date)}</td>
+            <td><a href="product-detail.html?id=${r.product_id}">${dbText(loc(r, "name"))}</a></td>
+            <td>${r.quantity}</td>
+            <td>${escapeHtml(emirateName(r.shipping_city))}</td>
+            <td><span class="badge badge--status badge--${escapeHtml(r.status)}">${escapeHtml(statusName(r.status))}</span></td>
+        </tr>`).join("")
+        : `<tr><td colspan="6" class="muted">${tr("لا توجد طلبات على منتجاتك بعد.", "There are no orders for your products yet.")}</td></tr>`;
 }
 
 /* ---------- Photo upload (Supabase Storage) ---------- */
@@ -526,7 +579,7 @@ async function initSeller() {
     sellerBusiness = business.data;
     categories = cats.data;
     renderLayout();
-    await loadProducts();
+    await Promise.all([loadProducts(), loadSellerOrders()]);
 }
 
 initSeller();
