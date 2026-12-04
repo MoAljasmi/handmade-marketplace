@@ -10,6 +10,8 @@ The website is bilingual: Arabic (right to left, the default) and English (left 
 |---|---|
 | **GitHub repository** | https://github.com/MoAljasmi/handmade-marketplace |
 | **Live website (GitHub Pages)** | https://moaljasmi.github.io/handmade-marketplace/ |
+| **Branches** | `main` is the published version (GitHub Pages builds from `main` / root); `staging` is where changes are tested before they are published |
+| **Database** | Supabase project (PostgreSQL, Auth, Storage, REST API); the full script is in [`database/database.sql`](database/database.sql) |
 
 ## Team
 
@@ -23,6 +25,7 @@ The website is bilingual: Arabic (right to left, the default) and English (left 
 
 ## Main features
 
+- **Home page**: categories, featured products and home businesses read from the database. The sign-up banner is hidden from customers who are logged in, and the "Sell on Baytna" banner from customers who already have a home business.
 - **Product catalogue from Supabase**: products, categories, prices, stock and ratings are read from the database (nothing is hardcoded).
 - **Categories, search, filters and sorting**: keyword search, category filter, sort by price, rating, date or name.
 - **Smart search**: several keywords at once (every word must match), price range, minimum rating, "in stock only", plus one-click shortcuts such as "In stock under AED 100". All filters run as database queries.
@@ -95,6 +98,7 @@ handmade-marketplace/
 ├── images/categories/       Category illustrations
 ├── database/database.sql    Tables, RLS policies, triggers, functions and sample data
 ├── docs/erd.svg / .png / .pdf  Entity relationship diagram
+├── docs/screenshots/        Screenshots of every page (desktop, tablet and mobile)
 └── README.md
 ```
 
@@ -141,6 +145,44 @@ Text that customers read is stored twice: in English (`name`, `description`, `ma
 | DELETE | `product` | My products – delete a product that was never ordered |
 | RPC | `get_dashboard_stats`, `review_business`, `confirm_pickup`, `is_admin` | Dashboard, header |
 | RPC | `get_seller_stats`, `get_seller_orders`, `mark_order_ready`, `has_approved_business` | My products, header |
+
+## Screenshots
+
+Screenshots of the main features are in [`docs/screenshots`](docs/screenshots). Pages were captured at 1440 px (desktop), 768 px (tablet) and 360 px (mobile), in Arabic and English.
+
+![Home page in Arabic](docs/screenshots/01-home-desktop.png)
+
+| # | Screenshot | What it shows |
+|---|---|---|
+| 1 | [Home (Arabic)](docs/screenshots/01-home-desktop.png) | Categories, featured products and home businesses from Supabase |
+| 2 | [Home (English)](docs/screenshots/02-home-desktop-en.png) | The same page after the language switch (left to right) |
+| 3 | [Home on mobile](docs/screenshots/03-home-mobile.png) | Responsive layout at 360 px |
+| 4 | [Products](docs/screenshots/04-products-desktop.png) | Catalogue with search, category, price, rating, stock and sort filters |
+| 5 | [Smart search: keywords](docs/screenshots/05-search-keywords.png) | "candle clay": every keyword must match, 1 product found |
+| 6 | [Smart search: price range](docs/screenshots/06-search-price.png) | Candles between AED 80 and 120, cheapest first, 3 products found |
+| 7 | [Smart search: rating and stock](docs/screenshots/07-search-rating-stock.png) | Rated 3 stars or more and in stock, 2 products found |
+| 8 | [Products on mobile](docs/screenshots/08-products-mobile.png) | Filters and product grid at 360 px |
+| 9 | [Product details](docs/screenshots/09-product-desktop.png) | Price, stock, maker, reviews and rating summary |
+| 10 | [Product on mobile (English)](docs/screenshots/10-product-mobile-en.png) | Product page in English at 360 px |
+| 11 | [Home businesses](docs/screenshots/11-projects-desktop.png) | Every approved home business with its product count and prices |
+| 12 | [One home business](docs/screenshots/12-project-desktop.png) | A business page with its products |
+| 13 | [About on tablet](docs/screenshots/13-about-tablet.png) | About, delivery, payment and privacy at 768 px |
+| 14 | [Register](docs/screenshots/14-register-desktop.png) | Supabase Auth registration form |
+| 15 | [Log in on mobile](docs/screenshots/15-login-mobile.png) | Supabase Auth login form |
+| 16 | [Cart](docs/screenshots/16-cart-desktop.png) | Cart saved in localStorage, prices re-checked against the database |
+| 17 | [Cart on mobile (English)](docs/screenshots/17-cart-mobile-en.png) | Cart at 360 px |
+| 18 | [Sell on Baytna](docs/screenshots/18-sell-desktop.png) | Home business registration and the conditions for selling |
+| 19 | [Checkout](docs/screenshots/19-checkout-desktop.png) | Delivery details, payment on delivery, totals with 5% VAT |
+| 20 | [Order confirmation](docs/screenshots/20-order-confirmation.png) | Order saved in `orders` and `order_items` |
+| 21 | [My account](docs/screenshots/21-account-desktop.png) | Saved details, the customer's business and order history |
+| 22 | [My products](docs/screenshots/22-my-products-desktop.png) | Seller figures, own products and orders with the Ready for pickup step |
+| 23 | [Add a product](docs/screenshots/23-add-product-form.png) | Seller form (INSERT into `product`, photo upload to Storage) |
+| 24 | [Dashboard for a non-admin](docs/screenshots/24-dashboard-not-admin.png) | A customer who opens the dashboard link sees "Administrators only" |
+| 25 | [GitHub repository](docs/screenshots/25-github-repo.png) | Public repository with the source code |
+| 26 | [Live website](docs/screenshots/26-live-site.png) | The site served over HTTPS by GitHub Pages |
+| 27 | [GitHub Pages settings](docs/screenshots/27-github-pages-settings.png) | Deployed from `main` / root, HTTPS enforced |
+| 28 | [RLS policies](docs/screenshots/28-supabase-policies.png) | Row Level Security policies in Supabase |
+| 29 | [Table editor](docs/screenshots/29-supabase-table-editor.png) | The `product` table in Supabase |
 
 ## Setup instructions
 
