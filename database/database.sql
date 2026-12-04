@@ -444,7 +444,8 @@ as $$
     );
 $$;
 
--- 4.8 When an owner edits a rejected request, it goes back for review
+-- 4.8 When the owner edits a rejected request, it goes back for review
+--     (also when the owner is an administrator)
 create function public.business_before_update()
 returns trigger
 language plpgsql
@@ -452,7 +453,7 @@ security definer
 set search_path = public
 as $$
 begin
-    if old.status = 'rejected' and new.status = 'rejected' and not public.is_admin() then
+    if old.status = 'rejected' and new.status = 'rejected' and old.owner_id = auth.uid() then
         new.status      := 'pending';
         new.reviewed_at := null;
     end if;
