@@ -1,6 +1,7 @@
 /*
  * home.js - index.html
- *   SELECT categories, featured products and home businesses from Supabase
+ *   SELECT categories, featured products and home businesses from Supabase,
+ *   and the visitor's own business to hide banners they don't need
  */
 
 async function loadCategories() {
@@ -68,6 +69,21 @@ async function loadHomeProjects() {
     grid.innerHTML = data.slice(0, 6).map(projectCardHtml).join("");
 }
 
+/* Logged-in customers don't need the sign-up banner, and owners of a home
+   business (approved or under review) don't need the "Sell on Baytna" one */
+async function hideMemberBanners() {
+    const user = await getCurrentUser();
+    if (!user) return;
+    $("#join-section").hidden = true;
+    const { data } = await supabaseClient
+        .from("businesses")
+        .select("business_id")
+        .eq("owner_id", user.id)
+        .maybeSingle();
+    if (data) $("#sell-band").hidden = true;
+}
+
 loadCategories();
 loadFeatured();
 loadHomeProjects();
+hideMemberBanners();

@@ -2371,6 +2371,10 @@ th {
     margin-top: 40px;
 }
 
+.cta-band[hidden] {
+    display: none;
+}
+
 .cta-band h2 {
     color: var(--canvas);
     margin-bottom: 6px;
