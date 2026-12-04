@@ -5,6 +5,8 @@
  *   INSERT  a new product, with its photo uploaded to Supabase Storage
  *   UPDATE  the text, price, stock and photo of a product
  *   DELETE  a product that has never been ordered
+ *   The product form opens under the products table from "Add a product"
+ *   or a row's "Edit" button.
  *   The RLS policies on product only let a user change the products of
  *   their own approved business, so this page cannot touch anyone else's.
  */
@@ -61,32 +63,48 @@ function categoryOptionsHtml() {
     return categories.map(c => `<option value="${c.category_id}">${escapeHtml(loc(c, "name"))}</option>`).join("");
 }
 
+/* The form is hidden until the seller clicks "Add a product" or "Edit";
+   it opens under the products table. */
 function productFormHtml() {
     return `
-    <form id="product-form" class="card form" novalidate>
+    <form id="product-form" class="card form product-form" novalidate hidden aria-labelledby="product-form-title">
         <h2 id="product-form-title">${tr("أضف منتجًا", "Add a product")}</h2>
-        <div class="field">
-            <label for="pCategory">${tr("القسم", "Category")}</label>
-            <select id="pCategory" name="category" required>
-                <option value="">${tr("اختر القسم", "Choose a category")}</option>
-                ${categoryOptionsHtml()}
-            </select>
+        <div class="field-grid field-grid--3">
+            <div class="field">
+                <label for="pCategory">${tr("القسم", "Category")}</label>
+                <select id="pCategory" name="category" required>
+                    <option value="">${tr("اختر القسم", "Choose a category")}</option>
+                    ${categoryOptionsHtml()}
+                </select>
+            </div>
+            <div class="field">
+                <label for="pPrice">${tr("السعر (درهم، شامل الضريبة)", "Price (AED, VAT included)")}</label>
+                <input type="number" id="pPrice" name="price" min="1" max="100000" step="0.01" inputmode="decimal" required>
+            </div>
+            <div class="field">
+                <label for="pStock">${tr("الكمية في المخزون", "Units in stock")}</label>
+                <input type="number" id="pStock" name="stock" min="0" max="10000" step="1" inputmode="numeric" required>
+            </div>
         </div>
-        <div class="field">
-            <label for="pNameAr">${tr("اسم المنتج بالعربي", "Product name in Arabic")}</label>
-            <input type="text" id="pNameAr" name="nameAr" dir="rtl" lang="ar" maxlength="120" required>
+        <div class="field-grid">
+            <div class="field">
+                <label for="pNameAr">${tr("اسم المنتج بالعربي", "Product name in Arabic")}</label>
+                <input type="text" id="pNameAr" name="nameAr" dir="rtl" lang="ar" maxlength="120" required>
+            </div>
+            <div class="field">
+                <label for="pName">${tr("اسم المنتج بالإنجليزي", "Product name in English")}</label>
+                <input type="text" id="pName" name="nameEn" dir="ltr" lang="en" maxlength="120" required>
+            </div>
         </div>
-        <div class="field">
-            <label for="pName">${tr("اسم المنتج بالإنجليزي", "Product name in English")}</label>
-            <input type="text" id="pName" name="nameEn" dir="ltr" lang="en" maxlength="120" required>
-        </div>
-        <div class="field">
-            <label for="pDescAr">${tr("الوصف بالعربي", "Description in Arabic")}</label>
-            <textarea id="pDescAr" name="descriptionAr" dir="rtl" lang="ar" rows="3" maxlength="2000" required></textarea>
-        </div>
-        <div class="field">
-            <label for="pDesc">${tr("الوصف بالإنجليزي", "Description in English")}</label>
-            <textarea id="pDesc" name="descriptionEn" dir="ltr" lang="en" rows="3" maxlength="2000" required></textarea>
+        <div class="field-grid">
+            <div class="field">
+                <label for="pDescAr">${tr("الوصف بالعربي", "Description in Arabic")}</label>
+                <textarea id="pDescAr" name="descriptionAr" dir="rtl" lang="ar" rows="3" maxlength="2000" required></textarea>
+            </div>
+            <div class="field">
+                <label for="pDesc">${tr("الوصف بالإنجليزي", "Description in English")}</label>
+                <textarea id="pDesc" name="descriptionEn" dir="ltr" lang="en" rows="3" maxlength="2000" required></textarea>
+            </div>
         </div>
         <div class="field-grid">
             <div class="field">
@@ -96,16 +114,6 @@ function productFormHtml() {
             <div class="field">
                 <label for="pMaterials">${tr("المواد بالإنجليزي", "Materials in English")}</label>
                 <input type="text" id="pMaterials" name="materialsEn" dir="ltr" lang="en" maxlength="160">
-            </div>
-        </div>
-        <div class="field-grid">
-            <div class="field">
-                <label for="pPrice">${tr("السعر (درهم، شامل الضريبة)", "Price (AED, VAT included)")}</label>
-                <input type="number" id="pPrice" name="price" min="1" max="100000" step="0.01" inputmode="decimal" required>
-            </div>
-            <div class="field">
-                <label for="pStock">${tr("الكمية في المخزون", "Units in stock")}</label>
-                <input type="number" id="pStock" name="stock" min="0" max="10000" step="1" inputmode="numeric" required>
             </div>
         </div>
         <div class="field">
@@ -120,7 +128,7 @@ function productFormHtml() {
         <div id="product-message" class="alert" hidden></div>
         <div class="form-actions">
             <button type="submit" class="btn">${tr("أضف المنتج", "Add product")}</button>
-            <button type="button" id="cancel-edit" class="btn btn--ghost" hidden>${tr("إلغاء التعديل", "Cancel editing")}</button>
+            <button type="button" id="close-form" class="btn btn--ghost">${tr("إلغاء", "Cancel")}</button>
         </div>
     </form>`;
 }
@@ -137,7 +145,12 @@ function renderLayout() {
     <section id="seller-kpis" class="kpi-grid" aria-label="${tr("أرقام مشروعك", "Your figures")}"></section>
     <div class="seller-layout">
         <section class="card seller-products" aria-labelledby="seller-products-title">
-            <h2 id="seller-products-title">${tr("منتجات المشروع", "Your products")}</h2>
+            <div class="card-head">
+                <h2 id="seller-products-title">${tr("منتجات المشروع", "Your products")}</h2>
+                <button type="button" id="add-product" class="btn btn--small" aria-expanded="false" aria-controls="product-form">
+                    <span aria-hidden="true">+</span> ${tr("أضف منتجًا", "Add a product")}
+                </button>
+            </div>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -159,7 +172,8 @@ function renderLayout() {
     const form = $("#product-form");
     form.addEventListener("submit", saveProduct);
     form.photo.addEventListener("change", previewPhoto);
-    $("#cancel-edit").addEventListener("click", () => resetForm());
+    $("#close-form").addEventListener("click", () => closeForm(true));
+    $("#add-product").addEventListener("click", onAddClick);
     $("#seller-rows").addEventListener("click", onRowClick);
 }
 
@@ -184,7 +198,7 @@ function stockCell(stock) {
 function renderRows() {
     const rows = $("#seller-rows");
     if (!sellerProducts.length) {
-        rows.innerHTML = `<tr><td colspan="5" class="muted">${tr("لم تضف أي منتج بعد. استخدم النموذج لإضافة أول منتج.", "You haven't added any products yet. Use the form to add your first one.")}</td></tr>`;
+        rows.innerHTML = `<tr><td colspan="5" class="muted">${tr("لم تضف أي منتج بعد. اضغط «أضف منتجًا» لإضافة أول منتج.", "You haven't added any products yet. Click Add a product to add your first one.")}</td></tr>`;
         return;
     }
     rows.innerHTML = sellerProducts.map(p => {
@@ -361,7 +375,7 @@ async function saveProduct(event) {
 
     if (upload && oldPhoto) removePhoto(ownPhotoPath(oldPhoto));
     showToast(editingId ? tr("حُفظت تعديلات المنتج.", "The product was updated.") : tr("أُضيف المنتج إلى المتجر.", "The product was added to the shop."));
-    resetForm();
+    closeForm(true);
     await loadProducts();
 }
 
@@ -383,10 +397,8 @@ function startEdit(id) {
     previewPhoto();
     $("#product-form-title").textContent = tr(`تعديل ${loc(p, "name")}`, `Edit ${loc(p, "name")}`);
     form.querySelector("button[type=submit]").textContent = tr("حفظ التعديلات", "Save changes");
-    $("#cancel-edit").hidden = false;
     showMessage($("#product-message"), "");
-    form.scrollIntoView({ behavior: "smooth", block: "start" });
-    form.category.focus({ preventScroll: true });
+    showForm();
 }
 
 function resetForm() {
@@ -396,8 +408,34 @@ function resetForm() {
     previewPhoto();
     $("#product-form-title").textContent = tr("أضف منتجًا", "Add a product");
     form.querySelector("button[type=submit]").textContent = tr("أضف المنتج", "Add product");
-    $("#cancel-edit").hidden = true;
     showMessage($("#product-message"), "");
+}
+
+function showForm() {
+    const form = $("#product-form");
+    form.hidden = false;
+    $("#add-product").setAttribute("aria-expanded", String(!editingId));
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    form.category.focus({ preventScroll: true });
+}
+
+function closeForm(focusButton) {
+    resetForm();
+    $("#product-form").hidden = true;
+    $("#add-product").setAttribute("aria-expanded", "false");
+    if (focusButton) $("#add-product").focus();
+}
+
+/* "Add a product" opens an empty form, switches from editing to adding,
+   or closes the form when it is already open for a new product */
+function onAddClick() {
+    resetDeleteButtons();
+    if (!$("#product-form").hidden && !editingId) {
+        closeForm(false);
+        return;
+    }
+    resetForm();
+    showForm();
 }
 
 /* ---------- Delete (asks for a second click instead of a pop-up) ---------- */
@@ -440,7 +478,7 @@ async function deleteProduct(button) {
         return;
     }
     if (product) removePhoto(ownPhotoPath(product.image_url));
-    if (editingId === id) resetForm();
+    if (editingId === id) closeForm(false);
     showToast(tr("حُذف المنتج.", "The product was deleted."));
     await loadProducts();
 }

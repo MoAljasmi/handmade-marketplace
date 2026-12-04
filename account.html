@@ -27,16 +27,23 @@
         </div>
 
         <div class="account-layout">
-            <section id="orders" aria-labelledby="orders-title">
-                <h2 id="orders-title" data-en="My orders">طلباتي</h2>
-                <div id="order-list" class="order-list" aria-live="polite">
-                    <p class="muted" data-en="Loading orders...">جارٍ تحميل الطلبات...</p>
-                </div>
-            </section>
+            <div class="account-main">
+                <section id="business" class="account-section" aria-labelledby="business-title" hidden>
+                    <h2 id="business-title" data-en="My home business">مشروعي المنزلي</h2>
+                    <div id="business-body" class="seller-panel"></div>
+                </section>
 
-            <aside aria-labelledby="profile-title">
-                <form id="profile-form" class="card form" novalidate>
-                    <h2 id="profile-title" data-en="My details">بياناتي</h2>
+                <section id="orders" class="account-section" aria-labelledby="orders-title">
+                    <h2 id="orders-title" data-en="My orders">طلباتي</h2>
+                    <div id="order-list" class="order-list" aria-live="polite">
+                        <p class="muted" data-en="Loading orders...">جارٍ تحميل الطلبات...</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="account-section" aria-labelledby="profile-title">
+                <h2 id="profile-title" data-en="My details">بياناتي</h2>
+                <form id="profile-form" class="card form" novalidate aria-labelledby="profile-title">
                     <div class="field">
                         <label for="fullName" data-en="Full name">الاسم الكامل</label>
                         <input type="text" id="fullName" name="fullName" autocomplete="name" required maxlength="100">
@@ -63,7 +70,7 @@
                     <div id="profile-message" class="alert" hidden></div>
                     <button type="submit" class="btn btn--block" data-en="Save details">حفظ البيانات</button>
                 </form>
-                <section id="business" class="seller-panel account-business" aria-label="مشروعك المنزلي" data-en-aria-label="Your home business"></section>
+                <div id="sell-promo"></div>
             </aside>
         </div>
     </main>

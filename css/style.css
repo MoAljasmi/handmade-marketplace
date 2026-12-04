@@ -1454,6 +1454,11 @@ textarea {
     resize: vertical;
 }
 
+/* Arabic fonts make the browser's own select taller than a text field */
+select {
+    height: calc(1.7em + 22px);
+}
+
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
@@ -2096,6 +2101,39 @@ input[readonly] {
 }
 
 /* ---------- Account ---------- */
+.account-main {
+    display: grid;
+    gap: 32px;
+    align-content: start;
+    min-width: 0;
+}
+
+/* Every block on the page is a heading and a card, so both columns start on the same line */
+.account-section > h2 {
+    margin: 0 0 14px;
+    font-size: 24px;
+}
+
+#business {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.business-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+}
+
+.business-card__text {
+    flex: 1 1 320px;
+}
+
+.business-card .form-actions {
+    margin-top: 0;
+}
+
 .order-list {
     display: flex;
     flex-direction: column;
@@ -2494,32 +2532,20 @@ th {
     min-width: 0;
 }
 
-.account-business {
+.seller-card {
     margin-top: 18px;
-    scroll-margin-top: calc(var(--header-height) + 16px);
-}
-
-.account-business .field-grid {
-    grid-template-columns: 1fr;   /* the account side column is too narrow for two inputs */
 }
 
 .seller-card h2 {
     font-size: 20px;
 }
 
-.seller-card .form-actions .btn {
-    flex: 1 1 auto;   /* fill the card; stack evenly when the labels are long */
-}
-
-.seller-card .text-link {
-    margin-top: 4px;
-}
-
 .status-card .badge {
     background: var(--surface);
 }
 
-.status-card h2 {
+.status-card h2,
+.status-card h3 {
     margin: 10px 0 6px;
     font-size: 22px;
 }
@@ -2543,8 +2569,32 @@ th {
     min-width: 0;
 }
 
-.seller-products h2 {
+.seller-products h2,
+.product-form h2 {
     font-size: 20px;
+}
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.card-head h2 {
+    margin: 0;
+}
+
+.product-form {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+@media (min-width: 860px) {
+    .field-grid--3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
 .product-cell {
@@ -2644,10 +2694,6 @@ th {
     .sell-layout {
         grid-template-columns: 1fr 1.25fr;
         align-items: start;
-    }
-
-    .seller-layout {
-        grid-template-columns: minmax(0, 1fr) 400px;
     }
 }
 

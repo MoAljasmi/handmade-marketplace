@@ -139,46 +139,61 @@ async function cancelOrder(button) {
     loadOrders();
 }
 
+/* Customers without a business see a short invitation under their details */
+function sellPromoHtml() {
+    return `
+    <div class="card seller-card">
+        <h2>${tr("مشروعك المنزلي", "Your home business")}</h2>
+        <p class="muted">${tr("سجّل مشروعك المنزلي في بيتنا واعرض منتجاتك لعملاء في كل الإمارات.",
+                              "Register your home business on Baytna and sell your products to customers across the UAE.")}</p>
+        <a href="sell.html" class="btn btn--ghost btn--block">${tr("بِع في بيتنا", "Sell on Baytna")}</a>
+    </div>`;
+}
+
+/* Owners see their business above their orders */
 function businessCardHtml(business) {
-    if (!business) {
-        return `
-        <div class="card seller-card">
-            <h2>${tr("مشروعك المنزلي", "Your home business")}</h2>
-            <p class="muted">${tr("سجّل مشروعك المنزلي في بيتنا واعرض منتجاتك لعملاء في كل الإمارات.",
-                                  "Register your home business on Baytna and sell your products to customers across the UAE.")}</p>
-            <a href="sell.html" class="btn btn--ghost btn--block">${tr("بِع في بيتنا", "Sell on Baytna")}</a>
-        </div>`;
-    }
     const name = dbText(loc(business, "name"));
+    const city = escapeHtml(emirateName(business.city));
     if (business.status === "approved") {
         return `
-        <div class="card seller-card status-card status-card--approved">
-            ${businessStatusBadge(business.status)}
-            <h2>${name}</h2>
-            <p>${tr(`مشروعك المنزلي في ${escapeHtml(emirateName(business.city))}.`, `Your home business in ${escapeHtml(emirateName(business.city))}.`)}</p>
+        <div class="card status-card status-card--approved business-card">
+            <div class="business-card__text">
+                ${businessStatusBadge(business.status)}
+                <h3>${name}</h3>
+                <p>${tr(`مشروع منزلي في ${city}. أدر بيانات مشروعك ومنتجاتك من هنا.`,
+                        `A home business in ${city}. Manage your business details and products from here.`)}</p>
+            </div>
             <div class="form-actions">
                 <button type="button" id="manage-business" class="btn" aria-expanded="false" aria-controls="business-form">${tr("إدارة المشروع", "Manage business")}</button>
                 <a href="my-products.html" class="btn btn--ghost">${tr("منتجاتي", "My products")}</a>
+                <a href="${projectUrl(business.name)}" class="btn btn--ghost">${tr("صفحة المشروع", "Business page")}</a>
             </div>
-            <a href="${projectUrl(business.name)}" class="text-link">${tr("صفحة مشروعك في المتجر", "Your business page in the shop")}</a>
         </div>`;
     }
     const pending = business.status === "pending";
     return `
-    <div class="card seller-card status-card status-card--${pending ? "pending" : "rejected"}">
-        ${businessStatusBadge(business.status)}
-        <h2>${name}</h2>
-        <p>${pending
-            ? tr(`أرسلت طلب تسجيل مشروعك في ${formatDate(business.created_at)}، ويراجعه فريق بيتنا الآن.`,
-                 `You sent your request on ${formatDate(business.created_at)}. The Baytna team is reviewing it.`)
-            : tr("لم يُقبل طلبك. عدّل بيانات المشروع وأعد إرساله للمراجعة.",
-                 "Your request was not approved. Edit the details and send it again for review.")}</p>
-        <a href="sell.html" class="btn btn--ghost btn--block">${pending ? tr("متابعة الطلب", "View request") : tr("عدّل الطلب", "Edit request")}</a>
+    <div class="card status-card status-card--${pending ? "pending" : "rejected"} business-card">
+        <div class="business-card__text">
+            ${businessStatusBadge(business.status)}
+            <h3>${name}</h3>
+            <p>${pending
+                ? tr(`أرسلت طلب تسجيل مشروعك في ${formatDate(business.created_at)}، ويراجعه فريق بيتنا الآن.`,
+                     `You sent your request on ${formatDate(business.created_at)}. The Baytna team is reviewing it.`)
+                : tr("لم يُقبل طلبك. عدّل بيانات المشروع وأعد إرساله للمراجعة.",
+                     "Your request was not approved. Edit the details and send it again for review.")}</p>
+        </div>
+        <div class="form-actions">
+            <a href="sell.html" class="btn btn--ghost">${pending ? tr("متابعة الطلب", "View request") : tr("عدّل الطلب", "Edit request")}</a>
+        </div>
     </div>`;
 }
 
 function renderBusiness() {
-    $("#business").innerHTML = businessCardHtml(accountBusiness);
+    const hasBusiness = Boolean(accountBusiness);
+    $("#business").hidden = !hasBusiness;
+    $("#sell-promo").innerHTML = hasBusiness ? "" : sellPromoHtml();
+    if (!hasBusiness) return;
+    $("#business-body").innerHTML = businessCardHtml(accountBusiness);
     const button = $("#manage-business");
     if (button) button.addEventListener("click", () => {
         if ($("#business-form")) closeBusinessForm();
@@ -187,7 +202,7 @@ function renderBusiness() {
 }
 
 function openBusinessForm(focus) {
-    $("#business").insertAdjacentHTML("beforeend", businessFormHtml({
+    $("#business-body").insertAdjacentHTML("beforeend", businessFormHtml({
         heading: tr("بيانات المشروع", "Business details"),
         submitLabel: tr("حفظ التعديلات", "Save changes"),
         cancelLabel: tr("إغلاق", "Close")
@@ -220,12 +235,12 @@ async function saveBusiness(event) {
 async function loadBusiness() {
     const { data, error } = await loadOwnBusiness(accountUser.id);
     if (error) {
-        $("#business").innerHTML = `<p class="alert alert--error">${escapeHtml(friendlyError(error))}</p>`;
+        console.error(error);
         return;
     }
     accountBusiness = data;
     renderBusiness();
-    // "Manage business" on sell.html links to account.html#business
+    // "Manage business" on sell.html and my-products.html links to account.html#business
     if (location.hash === "#business" && data && data.status === "approved") {
         openBusinessForm(false);
         $("#business").scrollIntoView({ block: "start" });
