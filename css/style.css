@@ -850,7 +850,7 @@ code {
     margin-bottom: 4px;
 }
 
-.page-head--row {
+.page-head--row:not([hidden]) {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -872,6 +872,10 @@ code {
 
 .empty-state--wide {
     grid-column: 1 / -1;
+}
+
+.empty-state h1 {
+    font-size: clamp(24px, 2.6vw, 30px);
 }
 
 .empty-icon {

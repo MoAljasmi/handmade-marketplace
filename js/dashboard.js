@@ -435,17 +435,23 @@ async function onOrderClick(event) {
 
 async function loadDashboard() {
     const { data, error } = await supabaseClient.rpc("get_dashboard_stats");
-    if (error && error.code !== "42501") {
-        showToast(friendlyError(error), "error");
-        return;
-    }
-    if (error) {
-        $("#dashboard").innerHTML = `
+    const page = $("#dashboard");
+    // Not an administrator: only a short notice, without the page title or any figures
+    if (error && error.code === "42501") {
+        $("#dashboard-head").hidden = true;
+        page.innerHTML = `
         <div class="empty-state empty-state--wide">
             <img class="empty-icon" src="${BRAND.icon}" alt="">
-            <h2>${tr("للمشرفين فقط", "Administrators only")}</h2>
-            <p>${tr("تعرض هذه الصفحة أرقام المبيعات، لذلك تظهر لحسابات المشرفين فقط.", "This page shows sales figures, so only administrator accounts can open it.")}</p>
+            <h1>${tr("للمشرفين فقط", "Administrators only")}</h1>
+            <p>${tr("ليس لديك صلاحية لمشاهدة هذه الصفحة.", "You don't have permission to view this page.")}</p>
         </div>`;
+        page.hidden = false;
+        return;
+    }
+    $("#dashboard-head").hidden = false;
+    page.hidden = false;
+    if (error) {
+        showToast(friendlyError(error), "error");
         return;
     }
     const time = new Date().toLocaleTimeString(IS_EN ? "en-GB" : "ar-AE-u-nu-latn", { hour: "2-digit", minute: "2-digit" });

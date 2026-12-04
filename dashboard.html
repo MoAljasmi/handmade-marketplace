@@ -19,7 +19,8 @@
     <header id="site-header" class="site-header"></header>
 
     <main id="main" class="container page">
-        <div class="page-head page-head--row">
+        <!-- Hidden until the database confirms the user is an administrator -->
+        <div id="dashboard-head" class="page-head page-head--row" hidden>
             <div>
                 <h1 data-en="Dashboard">لوحة التحكم</h1>
                 <p class="muted" data-en-html="Sales, orders, products, home businesses and customer feedback. &lt;span id=&quot;updated-at&quot;&gt;&lt;/span&gt;">المبيعات والطلبات والمنتجات والمشاريع المنزلية وآراء العملاء. <span id="updated-at"></span></p>
@@ -27,7 +28,7 @@
             <button type="button" id="refresh" class="btn btn--ghost" data-en="Refresh">تحديث</button>
         </div>
 
-        <div id="dashboard">
+        <div id="dashboard" hidden>
             <section id="kpis" class="kpi-grid" aria-label="الأرقام الرئيسية" data-en-aria-label="Key figures"></section>
 
             <section class="card requests-card" aria-labelledby="requests-title">
